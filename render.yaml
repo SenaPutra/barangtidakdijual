@@ -1,0 +1,46 @@
+services:
+  - type: web
+    name: barangtidakdijual-backend
+    runtime: go
+    buildCommand: cd backend && go build -o ../main main.go
+    startCommand: ./main
+    envVars:
+      - key: PORT
+        value: 8080
+      - key: DATABASE_URL
+        fromDatabase:
+          name: barangtidakdijual-db
+          property: connectionString
+      - key: MINIO_ENDPOINT
+        value: baikal.ottodigital.id
+      - key: MINIO_ACCESS_KEY
+        value: V6diJVJ3xmVbpbGG4s7h
+      - key: MINIO_SECRET_KEY
+        value: RsyPdRmTDvYXUkNH58ScQpIshYmtNcefFDMl5XLL
+      - key: MINIO_USE_SSL
+        value: "true"
+      - key: MINIO_BUCKET
+        value: sena-test
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: GOOGLE_REDIRECT_URL
+        value: https://barangtidakdijual-backend.onrender.com/auth/callback
+
+  - type: web
+    name: barangtidakdijual-frontend
+    runtime: static
+    buildCommand: cd frontend && npm install && npm run build
+    staticPublishPath: ./frontend/dist
+    envVars:
+      - key: VITE_API_URL
+        fromService:
+          name: barangtidakdijual-backend
+          property: host
+      - key: VITE_GOOGLE_CLIENT_ID
+        sync: false
+
+databases:
+  - name: barangtidakdijual-db
+    plan: free
