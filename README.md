@@ -17,6 +17,7 @@ Sebuah platform bergaya Pinterest untuk membagikan barang-barang berharga yang t
   - `POST /posts`: Unggah barang baru (Auth Required).
   - `DELETE /posts/:id`: Hapus postingan sendiri (Auth Required).
   - `POST /posts/:id/like`: Suka postingan (Auth Required).
+  - `POST /posts/:id/unlike`: Batal suka postingan (Auth Required).
   - `POST /posts/:id/comments`: Tambah komentar atau balas komentar (Auth Required, max 1-level nesting).
 
 ### Frontend (React + Vite)
