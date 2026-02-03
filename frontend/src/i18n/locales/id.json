@@ -1,0 +1,22 @@
+{
+  "header": {
+    "search": "Cari barang...",
+    "login": "Login dengan Google",
+    "create": "Buat Postingan",
+    "logout": "Keluar"
+  },
+  "home": {
+    "title": "Barang Tidak Dijual",
+    "subtitle": "Temukan barang-barang yang tidak bisa dibeli dengan uang."
+  },
+  "post": {
+    "title": "Judul",
+    "description": "Deskripsi",
+    "upload": "Unggah Gambar",
+    "submit": "Posting",
+    "cancel": "Batal",
+    "like": "Suka",
+    "comment": "Komentar",
+    "reply": "Balas"
+  }
+}
