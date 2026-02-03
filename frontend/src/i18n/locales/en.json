@@ -1,0 +1,5 @@
+{
+  "header": { "search": "Search items...", "login": "Login with Google", "create": "Create Post", "logout": "Logout" },
+  "home": { "title": "Items Not For Sale", "subtitle": "Discover things that money can't buy." },
+  "post": { "title": "Title", "description": "Description", "upload": "Upload Image", "submit": "Post", "cancel": "Cancel", "like": "Like", "comment": "Comment", "reply": "Reply" }
+}
