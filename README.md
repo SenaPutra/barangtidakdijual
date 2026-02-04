@@ -90,6 +90,7 @@ Project ini sudah dikonfigurasi untuk dideploy ke Render menggunakan **Blueprint
 4. **Environment Variables**: Render akan otomatis membaca file `render.yaml`. Anda perlu mengisi secara manual di dashboard Render:
    - `GOOGLE_CLIENT_ID`
    - `GOOGLE_CLIENT_SECRET
+   - `ALLOWED_ORIGINS` (Contoh: `https://barangtidakdijual-frontend-v2.onrender.com,http://localhost:5173`)
    - `MINIO_ACCESS_KEY`
    - `MINIO_SECRET_KEY``
    - `VITE_GOOGLE_CLIENT_ID` (sama dengan GOOGLE_CLIENT_ID)
