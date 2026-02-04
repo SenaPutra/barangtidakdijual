@@ -16,13 +16,17 @@ function AppContent() {
   const [selectedPost, setSelectedPost] = useState(null);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
 
   const fetchPosts = async () => {
+    setIsLoading(true);
     try {
       const res = await api.get(`/posts?search=${search}`);
       setPosts(res.data);
     } catch (err) {
       console.error("Failed to fetch posts:", err);
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -60,6 +64,7 @@ function AppContent() {
       <main>
         <Feed
           posts={posts}
+          isLoading={isLoading}
           onPostClick={setSelectedPost}
           onOpenAuthModal={() => setIsAuthModalOpen(true)}
           onUpdate={fetchPosts}
