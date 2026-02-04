@@ -14,9 +14,9 @@ services:
       - key: MINIO_ENDPOINT
         sync: false
       - key: MINIO_ACCESS_KEY
-        sync: false
+        value: 
       - key: MINIO_SECRET_KEY
-        sync: false
+        value: 
       - key: MINIO_USE_SSL
         value: "true"
       - key: MINIO_BUCKET
