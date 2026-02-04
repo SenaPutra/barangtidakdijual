@@ -21,16 +21,16 @@ var MinioClient *minio.Client
 func InitMinio(cfg *config.Config) {
 	useSSL, _ := strconv.ParseBool(cfg.MinioUseSSL)
 
-	// Configure custom transport with longer timeouts
+	// Highly aggressive timeouts to handle slow/unstable connections
 	transport := &http.Transport{
 		Proxy: http.ProxyFromEnvironment,
 		DialContext: (&net.Dialer{
-			Timeout:   30 * time.Second,
+			Timeout:   60 * time.Second, // 1 minute to establish connection
 			KeepAlive: 30 * time.Second,
 		}).DialContext,
 		MaxIdleConns:          100,
 		IdleConnTimeout:       90 * time.Second,
-		TLSHandshakeTimeout:   20 * time.Second,
+		TLSHandshakeTimeout:   30 * time.Second, // 30 seconds for TLS
 		ExpectContinueTimeout: 1 * time.Second,
 	}
 
@@ -45,15 +45,18 @@ func InitMinio(cfg *config.Config) {
 		log.Fatalf("MinIO init failed: %v", err)
 	}
 
-	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	// Health check on init with 30s timeout
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 
 	exists, err := MinioClient.BucketExists(ctx, cfg.MinioBucket)
 	if err != nil {
-		Logger.Warn("MinIO: Failed to check bucket existence", zap.Error(err), zap.String("bucket", cfg.MinioBucket))
-	}
-
-	if !exists {
+		Logger.Error("MinIO: Bucket check failed during init",
+			zap.Error(err),
+			zap.String("bucket", cfg.MinioBucket),
+			zap.String("endpoint", cfg.MinioEndpoint),
+		)
+	} else if !exists {
 		err = MinioClient.MakeBucket(ctx, cfg.MinioBucket, minio.MakeBucketOptions{})
 		if err != nil {
 			if !strings.Contains(err.Error(), "Your previous request to create the named bucket succeeded") {
@@ -62,6 +65,8 @@ func InitMinio(cfg *config.Config) {
 		} else {
 			Logger.Info("MinIO: Bucket created successfully", zap.String("bucket", cfg.MinioBucket))
 		}
+	} else {
+		Logger.Info("MinIO: Bucket already exists and is reachable", zap.String("bucket", cfg.MinioBucket))
 	}
 
 	// Set public read policy
@@ -69,7 +74,5 @@ func InitMinio(cfg *config.Config) {
 	err = MinioClient.SetBucketPolicy(ctx, cfg.MinioBucket, policy)
 	if err != nil {
 		Logger.Warn("MinIO: Failed to set bucket policy", zap.Error(err))
-	} else {
-		Logger.Info("MinIO: Public read policy set")
 	}
 }
