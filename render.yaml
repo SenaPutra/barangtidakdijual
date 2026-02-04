@@ -14,9 +14,9 @@ services:
       - key: MINIO_ENDPOINT
         value: baikal.ottodigital.id
       - key: MINIO_ACCESS_KEY
-        value: V6diJVJ3xmVbpbGG4s7h
+        value: 
       - key: MINIO_SECRET_KEY
-        value: RsyPdRmTDvYXUkNH58ScQpIshYmtNcefFDMl5XLL
+        value: 
       - key: MINIO_USE_SSL
         value: "true"
       - key: MINIO_BUCKET
