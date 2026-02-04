@@ -31,18 +31,13 @@ func main() {
 			return true
 		},
 		AllowMethods:     []string{"GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"},
-		AllowHeaders:     []string{"Origin", "Content-Type", "Accept", "Authorization", "X-Requested-With"},
+		AllowHeaders:     []string{"Origin", "Content-Type", "Accept", "Authorization", "X-Requested-With", "X-Request-ID"},
+		ExposeHeaders:    []string{"X-Request-ID"},
 		AllowCredentials: true,
 		MaxAge:           86400,
 	}))
 
-	// CUSTOM LOGGER TO LOG EVERYTHING
-	r.Use(func(c *gin.Context) {
-		fmt.Printf("Incoming Request: %s %s from %s\n", c.Request.Method, c.Request.URL.Path, c.Request.Header.Get("Origin"))
-		c.Next()
-		fmt.Printf("Outgoing Response: %d\n", c.Writer.Status())
-	})
-
+	// Structured Logger with Request ID
 	r.Use(middleware.LoggerMiddleware())
 
 	routes.SetupRoutes(r)
