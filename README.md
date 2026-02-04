@@ -67,6 +67,19 @@ npm run dev
 
 ---
 
+## 🔐 Konfigurasi Google Cloud Console
+
+Untuk mengaktifkan Google Login, Anda harus mengonfigurasi OAuth 2.0 Client ID di [Google Cloud Console](https://console.cloud.google.com/):
+
+1.  **Authorized JavaScript origins**:
+    - `http://localhost:5173` (untuk development)
+    - `https://barangtidakdijual-frontend-v2.onrender.com` (untuk production)
+2.  **Authorized redirect URIs**:
+    - `http://localhost:8080/auth/callback` (untuk development)
+    - `https://barangtidakdijual-backend-v2.onrender.com/auth/callback` (untuk production)
+
+Setelah itu, ambil **Client ID** dan **Client Secret** untuk dimasukkan ke Environment Variables di Render.
+
 ## 🚀 Deployment (Render)
 
 Project ini sudah dikonfigurasi untuk dideploy ke Render menggunakan **Blueprint**.

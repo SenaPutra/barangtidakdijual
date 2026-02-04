@@ -28,16 +28,16 @@ const CreatePostModal = ({ onClose, onSuccess }) => {
     <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
       <div className="bg-white dark:bg-gray-900 w-full max-w-4xl h-auto rounded-3xl p-8 relative">
         <button onClick={onClose} className="absolute top-4 right-4 p-2 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full"><X className="w-6 h-6" /></button>
-        <h2 className="text-2xl font-bold mb-8">{t('header.create')}</h2>
+        <h2 className="text-2xl font-bold dark:text-white mb-8">{t('header.create')}</h2>
         <form onSubmit={handleSubmit} className="flex flex-col md:flex-row gap-8">
           <div className="w-full md:w-1/2">
             <label className="flex flex-col items-center justify-center w-full h-80 border-2 border-dashed border-gray-300 dark:border-gray-700 rounded-2xl cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800 overflow-hidden">
-              {preview ? (<img src={preview} alt="Preview" className="w-full h-full object-cover" />) : (<div className="flex flex-col items-center"><Upload className="w-12 h-12 text-gray-400 mb-2" /><p className="text-gray-500 font-semibold">{t('post.upload')}</p></div>)}
+              {preview ? (<img src={preview} alt="Preview" className="w-full h-full object-cover" />) : (<div className="flex flex-col items-center"><Upload className="w-12 h-12 text-gray-400 mb-2" /><p className="text-gray-500 dark:text-gray-400 font-semibold">{t('post.upload')}</p></div>)}
               <input type="file" className="hidden" accept="image/*" onChange={handleImageChange} />
             </label>
           </div>
           <div className="w-full md:w-1/2 flex flex-col gap-4">
-            <input type="text" placeholder={t('post.title')} value={title} onChange={(e) => setTitle(e.target.value)} className="w-full px-4 py-3 bg-gray-50 dark:bg-gray-800 border-b-2 border-gray-200 dark:border-gray-700 focus:border-red-500 outline-none font-bold text-xl" />
+            <input type="text" placeholder={t('post.title')} value={title} onChange={(e) => setTitle(e.target.value)} className="w-full px-4 py-3 bg-gray-50 dark:bg-gray-800 border-b-2 border-gray-200 dark:border-gray-700 focus:border-red-500 outline-none font-bold text-xl dark:text-white" />
             <textarea placeholder={t('post.description')} value={description} onChange={(e) => setDescription(e.target.value)} rows="5" className="w-full px-4 py-3 bg-gray-50 dark:bg-gray-800 border-b-2 border-gray-200 dark:border-gray-700 focus:border-red-500 outline-none resize-none" />
             <div className="flex-1" />
             <div className="flex justify-end gap-3">

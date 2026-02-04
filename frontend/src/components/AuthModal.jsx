@@ -53,7 +53,7 @@ const AuthModal = ({ onClose }) => {
 
         <div className="text-center mb-8">
           <h2 className="text-3xl font-black text-red-600 mb-2">BTD</h2>
-          <p className="font-bold text-xl">{isLogin ? t('auth.login') : t('auth.register')}</p>
+          <p className="font-bold text-xl dark:text-white">{isLogin ? t('auth.login') : t('auth.register')}</p>
         </div>
 
         {error && <div className="bg-red-100 text-red-600 p-3 rounded-xl mb-4 text-sm font-semibold">{error}</div>}
@@ -61,7 +61,7 @@ const AuthModal = ({ onClose }) => {
         <form onSubmit={handleSubmit} className="space-y-4">
           {!isLogin && (
             <div>
-              <label className="block text-sm font-bold mb-1 ml-1">{t('auth.name')}</label>
+              <label className="block text-sm font-bold mb-1 ml-1 dark:text-gray-200">{t('auth.name')}</label>
               <input
                 type="text"
                 value={name}
@@ -73,7 +73,7 @@ const AuthModal = ({ onClose }) => {
             </div>
           )}
           <div>
-            <label className="block text-sm font-bold mb-1 ml-1">{t('auth.email')}</label>
+            <label className="block text-sm font-bold mb-1 ml-1 dark:text-gray-200">{t('auth.email')}</label>
             <input
               type="email"
               value={email}
@@ -84,7 +84,7 @@ const AuthModal = ({ onClose }) => {
             />
           </div>
           <div>
-            <label className="block text-sm font-bold mb-1 ml-1">{t('auth.password')}</label>
+            <label className="block text-sm font-bold mb-1 ml-1 dark:text-gray-200">{t('auth.password')}</label>
             <input
               type="password"
               value={password}
@@ -106,7 +106,7 @@ const AuthModal = ({ onClose }) => {
 
         <div className="flex items-center my-6">
           <div className="flex-1 border-t border-gray-200 dark:border-gray-700"></div>
-          <span className="px-4 text-xs font-bold text-gray-400">{t('auth.or')}</span>
+          <span className="px-4 text-xs font-bold text-gray-400 dark:text-gray-500">{t('auth.or')}</span>
           <div className="flex-1 border-t border-gray-200 dark:border-gray-700"></div>
         </div>
 
@@ -119,7 +119,7 @@ const AuthModal = ({ onClose }) => {
         </button>
 
         <div className="mt-8 text-center text-sm">
-          <span className="text-gray-500 font-semibold">{isLogin ? t('auth.no_account') : t('auth.have_account')} </span>
+          <span className="text-gray-500 dark:text-gray-400 dark:text-gray-500 font-semibold">{isLogin ? t('auth.no_account') : t('auth.have_account')} </span>
           <button
             onClick={() => setIsLogin(!isLogin)}
             className="text-red-600 font-bold hover:underline"
