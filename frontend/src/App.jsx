@@ -17,13 +17,34 @@ function AppContent() {
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
 
-  const fetchPosts = async () => { try { const res = await api.get(`/posts?search=${search}`); setPosts(res.data); } catch (err) { console.error(err); } };
+  const fetchPosts = async () => {
+    try {
+      const res = await api.get(`/posts?search=${search}`);
+      setPosts(res.data);
+    } catch (err) {
+      console.error("Failed to fetch posts:", err);
+    }
+  };
+
   useEffect(() => { fetchPosts(); }, [search]);
-  useEffect(() => { if (isDark) { document.documentElement.classList.add('dark'); } else { document.documentElement.classList.remove('dark'); } }, [isDark]);
+
+  useEffect(() => {
+    if (isDark) {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+  }, [isDark]);
 
   const updateSelectedPost = async () => {
     if (!selectedPost) return;
-    try { const res = await api.get(`/posts/${selectedPost.id}`); setSelectedPost(res.data); fetchPosts(); } catch (err) { console.error(err); }
+    try {
+      const res = await api.get(`/posts/${selectedPost.id}`);
+      setSelectedPost(res.data);
+      fetchPosts();
+    } catch (err) {
+      console.error("Failed to update post:", err);
+    }
   };
 
   return (
@@ -36,17 +57,42 @@ function AppContent() {
         onOpenAuthModal={() => setIsAuthModalOpen(true)}
       />
 
-      <main><Feed posts={posts} onPostClick={setSelectedPost} /></main>
+      <main>
+        <Feed
+          posts={posts}
+          onPostClick={setSelectedPost}
+          onOpenAuthModal={() => setIsAuthModalOpen(true)}
+          onUpdate={fetchPosts}
+        />
+      </main>
 
-      {selectedPost && (<PostDetail post={selectedPost} onClose={() => setSelectedPost(null)} onUpdate={updateSelectedPost} />)}
-      {isCreateModalOpen && (<CreatePostModal onClose={() => setIsCreateModalOpen(false)} onSuccess={fetchPosts} />)}
-      {isAuthModalOpen && (<AuthModal onClose={() => setIsAuthModalOpen(false)} />)}
+      {selectedPost && (
+        <PostDetail
+          post={selectedPost}
+          onClose={() => setSelectedPost(null)}
+          onUpdate={updateSelectedPost}
+          onOpenAuthModal={() => setIsAuthModalOpen(true)}
+        />
+      )}
+
+      {isCreateModalOpen && (
+        <CreatePostModal
+          onClose={() => setIsCreateModalOpen(false)}
+          onSuccess={fetchPosts}
+        />
+      )}
+
+      {isAuthModalOpen && (
+        <AuthModal
+          onClose={() => setIsAuthModalOpen(false)}
+        />
+      )}
     </div>
   );
 }
 
 function App() {
-  const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID || 'your-client-id';
+  const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID || '';
   return (
     <GoogleOAuthProvider clientId={googleClientId}>
       <AuthProvider><AppContent /></AuthProvider>

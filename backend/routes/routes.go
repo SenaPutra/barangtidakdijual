@@ -7,6 +7,10 @@ import (
 )
 
 func SetupRoutes(r *gin.Engine) {
+	r.GET("/health", func(c *gin.Context) {
+		c.JSON(200, gin.H{"status": "ok"})
+	})
+
 	r.POST("/auth/register", controllers.Register)
 	r.POST("/auth/login", controllers.Login)
 	r.GET("/auth/google", controllers.GoogleLogin)
