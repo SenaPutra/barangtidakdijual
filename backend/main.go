@@ -1,8 +1,7 @@
 package main
 
 import (
-	"os"
-	"strings"
+	"fmt"
 
 	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
@@ -22,25 +21,32 @@ func main() {
 	utils.InitMinio(cfg)
 	controllers.InitAuth(cfg)
 
-	r := gin.Default()
-	r.Use(middleware.LoggerMiddleware())
+	r := gin.New()
 
-	allowedOrigins := []string{
-		"http://localhost:5173",
-		"https://barangtidakdijual-frontend-v2.onrender.com",
-	}
-	if envOrigins := os.Getenv("ALLOWED_ORIGINS"); envOrigins != "" {
-		allowedOrigins = append(allowedOrigins, strings.Split(envOrigins, ",")...)
-	}
+	r.Use(gin.Recovery())
 
+	// CORS MUST BE FIRST
 	r.Use(cors.New(cors.Config{
-		AllowOrigins:     allowedOrigins,
-		AllowMethods:     []string{"GET", "POST", "PUT", "DELETE", "OPTIONS"},
-		AllowHeaders:     []string{"Origin", "Content-Type", "Authorization"},
+		AllowOriginFunc: func(origin string) bool {
+			return true
+		},
+		AllowMethods:     []string{"GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"},
+		AllowHeaders:     []string{"Origin", "Content-Type", "Accept", "Authorization", "X-Requested-With"},
 		AllowCredentials: true,
+		MaxAge:           86400,
 	}))
+
+	// CUSTOM LOGGER TO LOG EVERYTHING
+	r.Use(func(c *gin.Context) {
+		fmt.Printf("Incoming Request: %s %s from %s\n", c.Request.Method, c.Request.URL.Path, c.Request.Header.Get("Origin"))
+		c.Next()
+		fmt.Printf("Outgoing Response: %d\n", c.Writer.Status())
+	})
+
+	r.Use(middleware.LoggerMiddleware())
 
 	routes.SetupRoutes(r)
 
+	fmt.Println("Server starting on port " + cfg.Port)
 	r.Run(":" + cfg.Port)
 }
