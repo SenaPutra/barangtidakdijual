@@ -43,7 +43,7 @@ const CreatePostModal = ({ onClose, onSuccess }) => {
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
       <div className="bg-white dark:bg-gray-900 w-full max-w-4xl h-auto rounded-3xl p-8 relative overflow-hidden">
-        {loading && <div className="absolute top-0 left-0 w-full h-1 bg-gray-100 dark:bg-gray-800 overflow-hidden"><div className="w-full h-full shimmer" /></div>}
+        {loading && <div className="absolute top-0 left-0 w-full h-1 bg-gray-100 dark:bg-gray-800 overflow-hidden"><div className="w-full h-full shimmer-overlay" /></div>}
 
         <button onClick={onClose} className="absolute top-4 right-4 p-2 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full">
           <X className="w-6 h-6 dark:text-white" />
@@ -98,7 +98,7 @@ const CreatePostModal = ({ onClose, onSuccess }) => {
                 disabled={loading}
                 className="px-8 py-2 bg-red-600 text-white rounded-full font-bold hover:bg-red-700 disabled:opacity-50 relative overflow-hidden"
               >
-                {loading && <div className="absolute inset-0 shimmer opacity-30" />}
+                {loading && <div className="absolute inset-0 shimmer-overlay opacity-30" />}
                 {t('post.submit')}
               </button>
             </div>
