@@ -5,6 +5,8 @@ import (
 	"github.com/jules/barangtidakdijual/middleware"
 )
 func SetupRoutes(r *gin.Engine) {
+	r.POST("/auth/register", controllers.Register)
+	r.POST("/auth/login", controllers.Login)
 	r.GET("/auth/google", controllers.GoogleLogin)
 	r.GET("/auth/callback", controllers.GoogleCallback)
 	r.GET("/posts", controllers.GetPosts)

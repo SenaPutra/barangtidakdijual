@@ -12,15 +12,15 @@ services:
           name: barangtidakdijual-db
           property: connectionString
       - key: MINIO_ENDPOINT
-        value: baikal.ottodigital.id
+        sync: false
       - key: MINIO_ACCESS_KEY
-        value: V6diJVJ3xmVbpbGG4s7h
+        sync: false
       - key: MINIO_SECRET_KEY
-        value: RsyPdRmTDvYXUkNH58ScQpIshYmtNcefFDMl5XLL
+        sync: false
       - key: MINIO_USE_SSL
         value: "true"
       - key: MINIO_BUCKET
-        value: sena-test
+        sync: false
       - key: GOOGLE_CLIENT_ID
         sync: false
       - key: GOOGLE_CLIENT_SECRET
