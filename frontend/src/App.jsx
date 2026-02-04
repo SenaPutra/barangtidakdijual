@@ -6,6 +6,7 @@ import Header from './components/Header';
 import Feed from './components/Feed';
 import PostDetail from './components/PostDetail';
 import CreatePostModal from './components/CreatePostModal';
+import AuthModal from './components/AuthModal';
 import api from './api/axios';
 
 function AppContent() {
@@ -14,6 +15,7 @@ function AppContent() {
   const [isDark, setIsDark] = useState(false);
   const [selectedPost, setSelectedPost] = useState(null);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
 
   const fetchPosts = async () => { try { const res = await api.get(`/posts?search=${search}`); setPosts(res.data); } catch (err) { console.error(err); } };
   useEffect(() => { fetchPosts(); }, [search]);
@@ -26,10 +28,19 @@ function AppContent() {
 
   return (
     <div className="min-h-screen bg-white dark:bg-gray-900 transition-colors duration-200">
-      <Header onSearch={setSearch} toggleTheme={() => setIsDark(!isDark)} isDark={isDark} onOpenCreateModal={() => setIsCreateModalOpen(true)} />
+      <Header
+        onSearch={setSearch}
+        toggleTheme={() => setIsDark(!isDark)}
+        isDark={isDark}
+        onOpenCreateModal={() => setIsCreateModalOpen(true)}
+        onOpenAuthModal={() => setIsAuthModalOpen(true)}
+      />
+
       <main><Feed posts={posts} onPostClick={setSelectedPost} /></main>
+
       {selectedPost && (<PostDetail post={selectedPost} onClose={() => setSelectedPost(null)} onUpdate={updateSelectedPost} />)}
       {isCreateModalOpen && (<CreatePostModal onClose={() => setIsCreateModalOpen(false)} onSuccess={fetchPosts} />)}
+      {isAuthModalOpen && (<AuthModal onClose={() => setIsAuthModalOpen(false)} />)}
     </div>
   );
 }

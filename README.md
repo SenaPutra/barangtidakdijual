@@ -11,7 +11,7 @@ Sebuah platform bergaya Pinterest untuk membagikan barang-barang berharga yang t
 - **Authentication**: Google OAuth 2.0 dengan JWT Token.
 - **Storage**: Integrasi MinIO untuk penyimpanan gambar.
 - **Endpoints**:
-  - `GET /auth/google`: Login dengan Google.
+  - `GET /auth/google`: Register Login dengan Google Login dengan Email atau Google.
   - `GET /posts`: List semua barang (mendukung pencarian/search).
   - `GET /posts/:id`: Detail barang beserta komentar dan like.
   - `POST /posts`: Unggah barang baru (Auth Required).
@@ -76,7 +76,9 @@ Project ini sudah dikonfigurasi untuk dideploy ke Render menggunakan **Blueprint
 3. **Pilih Repo**: Pilih repository `SenaPutra/barangtidakdijual`.
 4. **Environment Variables**: Render akan otomatis membaca file `render.yaml`. Anda perlu mengisi secara manual di dashboard Render:
    - `GOOGLE_CLIENT_ID`
-   - `GOOGLE_CLIENT_SECRET`
+   - `GOOGLE_CLIENT_SECRET
+   - `MINIO_ACCESS_KEY`
+   - `MINIO_SECRET_KEY``
    - `VITE_GOOGLE_CLIENT_ID` (sama dengan GOOGLE_CLIENT_ID)
 5. **Database**: Render akan otomatis membuatkan instance Postgres secara gratis.
 
