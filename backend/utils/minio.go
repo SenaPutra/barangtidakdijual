@@ -4,8 +4,11 @@ import (
 	"context"
 	"fmt"
 	"log"
+	"net"
+	"net/http"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/jules/barangtidakdijual/config"
 	"github.com/minio/minio-go/v7"
@@ -17,17 +20,34 @@ var MinioClient *minio.Client
 
 func InitMinio(cfg *config.Config) {
 	useSSL, _ := strconv.ParseBool(cfg.MinioUseSSL)
-	var err error
 
+	// Configure custom transport with longer timeouts
+	transport := &http.Transport{
+		Proxy: http.ProxyFromEnvironment,
+		DialContext: (&net.Dialer{
+			Timeout:   30 * time.Second,
+			KeepAlive: 30 * time.Second,
+		}).DialContext,
+		MaxIdleConns:          100,
+		IdleConnTimeout:       90 * time.Second,
+		TLSHandshakeTimeout:   20 * time.Second,
+		ExpectContinueTimeout: 1 * time.Second,
+	}
+
+	var err error
 	MinioClient, err = minio.New(cfg.MinioEndpoint, &minio.Options{
-		Creds:  credentials.NewStaticV4(cfg.MinioAccessKey, cfg.MinioSecretKey, ""),
-		Secure: useSSL,
+		Creds:     credentials.NewStaticV4(cfg.MinioAccessKey, cfg.MinioSecretKey, ""),
+		Secure:    useSSL,
+		Transport: transport,
 	})
+
 	if err != nil {
 		log.Fatalf("MinIO init failed: %v", err)
 	}
 
-	ctx := context.Background()
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+
 	exists, err := MinioClient.BucketExists(ctx, cfg.MinioBucket)
 	if err != nil {
 		Logger.Warn("MinIO: Failed to check bucket existence", zap.Error(err), zap.String("bucket", cfg.MinioBucket))

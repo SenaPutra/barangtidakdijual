@@ -47,7 +47,7 @@ func LoadConfig() *Config {
 		Port:           getEnv("PORT", "8080"),
 		DatabaseURL:    dbURL,
 		GoogleClientID: getEnv("GOOGLE_CLIENT_ID", ""),
-		GoogleSecret:   getEnv("GOOGLE_SECRET", ""),
+		GoogleSecret:   getEnv("GOOGLE_CLIENT_SECRET", ""), // Fixed to match render.yaml and standard
 		GoogleRedirect: getEnv("GOOGLE_REDIRECT", "http://localhost:8080/auth/callback"),
 		JWTSecret:      getEnv("JWT_SECRET", "secret"),
 		MinioEndpoint:  getEnv("MINIO_ENDPOINT", "localhost:9000"),

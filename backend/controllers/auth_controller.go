@@ -107,7 +107,21 @@ func GoogleCallback(c *gin.Context) {
 		return
 	}
 
-	utils.Logger.Info("GoogleCallback: Exchanging code", zap.Any("request_id", requestID), zap.String("redirect_url", googleOauthConfig.RedirectURL))
+	// Masked secret for debugging
+	maskedSecret := "empty"
+	if len(googleOauthConfig.ClientSecret) > 4 {
+		maskedSecret = googleOauthConfig.ClientSecret[:4] + "****"
+	} else if len(googleOauthConfig.ClientSecret) > 0 {
+		maskedSecret = "****"
+	}
+
+	utils.Logger.Info("GoogleCallback: Exchanging code",
+		zap.Any("request_id", requestID),
+		zap.String("redirect_url", googleOauthConfig.RedirectURL),
+		zap.String("client_id_prefix", googleOauthConfig.ClientID[:5]),
+		zap.String("client_secret_prefix", maskedSecret),
+	)
+
 	token, err := googleOauthConfig.Exchange(context.Background(), code)
 	if err != nil {
 		utils.Logger.Info("GoogleCallback: Primary exchange failed, trying postmessage", zap.Any("request_id", requestID), zap.Error(err))
