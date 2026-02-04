@@ -13,7 +13,7 @@ func LoadConfig() *Config {
 	return &Config{
 		Port: getEnv("PORT", "8080"),
 		DBHost: getEnv("DB_HOST", "localhost"),
-		DBPort: getEnv("DB_PORT", "3306"),
+		DBPort: getEnv("DB_PORT", "5432"),
 		DBUser: getEnv("DB_USER", "user"),
 		DBPassword: getEnv("DB_PASSWORD", "password"),
 		DBName: getEnv("DB_NAME", "barangtidakdijual"),

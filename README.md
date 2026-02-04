@@ -6,7 +6,7 @@ Sebuah platform bergaya Pinterest untuk membagikan barang-barang berharga yang t
 
 ### Backend (Go + Gin)
 - **API Framework**: Gin Gonic yang cepat dan ringan.
-- **Database**: MySQL dengan GORM sebagai ORM-nya.
+- **Database**: PostgreSQL dengan GORM sebagai ORM-nya.
 - **Logging**: Zap Logger (Format JSON) untuk mencatat setiap request dan response.
 - **Authentication**: Google OAuth 2.0 dengan JWT Token.
 - **Storage**: Integrasi MinIO untuk penyimpanan gambar.
@@ -32,11 +32,11 @@ Sebuah platform bergaya Pinterest untuk membagikan barang-barang berharga yang t
 ## 🛠 Cara Menjalankan Project
 
 ### 1. Persiapan Database
-Pastikan Docker sudah terpasang, lalu jalankan MySQL melalui docker-compose:
+Pastikan Docker sudah terpasang, lalu jalankan PostgreSQL melalui docker-compose:
 ```bash
 docker-compose up -d
 ```
-*MySQL akan berjalan di port 3306.*
+*PostgreSQL akan berjalan di port 5432.*
 
 ### 2. Konfigurasi Backend
 Pindah ke direktori `backend`, salin file `.env.example` ke `.env`, dan lengkapi datanya (Google Client ID & Secret):
@@ -63,7 +63,23 @@ npm run dev
 ## 📂 Struktur Folder
 - `/backend`: Source code Golang (Controller, Models, Middleware, Utils).
 - `/frontend`: Source code React (Components, Context, API hooks, i18n).
-- `docker-compose.yml`: Setup infrastruktur MySQL.
+- `docker-compose.yml`: Setup infrastruktur PostgreSQL.
+
+---
+
+## 🚀 Deployment (Render)
+
+Project ini sudah dikonfigurasi untuk dideploy ke Render menggunakan **Blueprint**.
+
+1. **Hubungkan GitHub**: Pastikan akun GitHub Anda sudah terhubung ke Render.
+2. **Blueprint**: Di Dashboard Render, pilih **New** > **Blueprint**.
+3. **Pilih Repo**: Pilih repository `SenaPutra/barangtidakdijual`.
+4. **Environment Variables**: Render akan otomatis membaca file `render.yaml`. Anda perlu mengisi secara manual di dashboard Render:
+   - `GOOGLE_CLIENT_ID`
+   - `GOOGLE_CLIENT_SECRET`
+   - `VITE_GOOGLE_CLIENT_ID` (sama dengan GOOGLE_CLIENT_ID)
+5. **Database**: Render akan otomatis membuatkan instance Postgres secara gratis.
+
 
 ---
 Dibuat dengan ❤️ oleh Jules.
