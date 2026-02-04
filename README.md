@@ -6,96 +6,91 @@ Sebuah platform bergaya Pinterest untuk membagikan barang-barang berharga yang t
 
 ### Backend (Go + Gin)
 - **API Framework**: Gin Gonic yang cepat dan ringan.
-- **Database**: PostgreSQL dengan GORM sebagai ORM-nya.
-- **Logging**: Zap Logger (Format JSON) untuk mencatat setiap request dan response.
-- **Authentication**: Google OAuth 2.0 dengan JWT Token.
-- **Storage**: Integrasi MinIO untuk penyimpanan gambar.
-- **Endpoints**:
-  - `GET /auth/google`: Register Login dengan Google Login dengan Email atau Google.
-  - `GET /posts`: List semua barang (mendukung pencarian/search).
-  - `GET /posts/:id`: Detail barang beserta komentar dan like.
-  - `POST /posts`: Unggah barang baru (Auth Required).
-  - `DELETE /posts/:id`: Hapus postingan sendiri (Auth Required).
-  - `POST /posts/:id/like`: Suka postingan (Auth Required).
-  - `POST /posts/:id/unlike`: Batal suka postingan (Auth Required).
-  - `POST /posts/:id/comments`: Tambah komentar atau balas komentar (Auth Required, max 1-level nesting).
+- **Database**: PostgreSQL dengan GORM.
+- **Logging**: Zap Logger (Format JSON) dengan Request ID Tracing.
+- **Authentication**: Google OAuth 2.0 (Auth Code Flow) & Email/Password.
+- **Storage**: Integrasi MinIO dengan Public Read Policy.
+- **Diagnostics**: `/health` endpoint dan Request ID di setiap log.
 
 ### Frontend (React + Vite)
-- **Pinterest Layout**: Masonry grid yang responsif.
-- **UI/UX**: Tailwind CSS v4 untuk tampilan modern.
-- **Dark Mode**: Mendukung perpindahan tema Gelap dan Terang.
-- **Multi-language (i18n)**: Tersedia dalam Bahasa Indonesia (ID) dan Inggris (EN).
-- **Interaksi**: Fitur Like, Komentar (Nested 1-level), dan Search barang secara realtime.
+- **Pinterest Layout**: Masonry grid responsif.
+- **UI/UX**: Tailwind CSS v4 & Framer Motion.
+- **Dark Mode**: Support tema Gelap & Terang.
+- **Shimmer Loading**: Visual feedback saat proses loading API.
+- **Interaksi**: Like & Comment (Login required trigger).
 
 ---
 
-## 🛠 Cara Menjalankan Project
+## 🛠 API Samples (CURL)
 
-### 1. Persiapan Database
-Pastikan Docker sudah terpasang, lalu jalankan PostgreSQL melalui docker-compose:
+### 1. Register User
 ```bash
-docker-compose up -d
+curl -X POST http://localhost:8080/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{"name": "Jules", "email": "jules@example.com", "password": "password123"}'
 ```
-*PostgreSQL akan berjalan di port 5432.*
 
-### 2. Konfigurasi Backend
-Pindah ke direktori `backend`, salin file `.env.example` ke `.env`, dan lengkapi datanya (Google Client ID & Secret):
+### 2. Login User
 ```bash
-cd backend
-cp .env.example .env
-# Edit .env sesuai kebutuhan
-go run main.go
+curl -X POST http://localhost:8080/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email": "jules@example.com", "password": "password123"}'
 ```
-*Server backend akan berjalan di http://localhost:8080.*
 
-### 3. Konfigurasi Frontend
-Pindah ke direktori `frontend`, buat file `.env`, dan masukkan URL API serta Google Client ID:
+### 3. Get All Posts
 ```bash
-cd frontend
-# Buat file .env
-npm install
-npm run dev
+curl -X GET http://localhost:8080/posts
 ```
-*Frontend akan berjalan di http://localhost:5173.*
 
----
-
-## 📂 Struktur Folder
-- `/backend`: Source code Golang (Controller, Models, Middleware, Utils).
-- `/frontend`: Source code React (Components, Context, API hooks, i18n).
-- `docker-compose.yml`: Setup infrastruktur PostgreSQL.
+### 4. Create Post (Need Token)
+```bash
+curl -X POST http://localhost:8080/posts \
+  -H "Authorization: Bearer YOUR_TOKEN_HERE" \
+  -F "title=Barang Antik" \
+  -F "description=Koleksi pribadi tidak dijual" \
+  -F "image=@/path/to/your/image.jpg"
+```
 
 ---
 
 ## 🔐 Konfigurasi Google Cloud Console
 
-Untuk mengaktifkan Google Login, Anda harus mengonfigurasi OAuth 2.0 Client ID di [Google Cloud Console](https://console.cloud.google.com/):
+1. **Authorized JavaScript origins**:
+   - `http://localhost:5173`
+   - `https://barangtidakdijual-frontend-v2.onrender.com`
+2. **Authorized redirect URIs**:
+   - `http://localhost:8080/auth/callback`
+   - `https://barangtidakdijual-backend-v2.onrender.com/auth/callback`
+   - **PENTING**: Jika menggunakan plugin React OAuth, tambahkan juga `postmessage` di whitelist jika diminta.
 
-1.  **Authorized JavaScript origins**:
-    - `http://localhost:5173` (untuk development)
-    - `https://barangtidakdijual-frontend-v2.onrender.com` (untuk production)
-2.  **Authorized redirect URIs**:
-    - `http://localhost:8080/auth/callback` (untuk development)
-    - `https://barangtidakdijual-backend-v2.onrender.com/auth/callback` (untuk production)
+---
 
-Setelah itu, ambil **Client ID** dan **Client Secret** untuk dimasukkan ke Environment Variables di Render.
+## 📦 Troubleshooting & Tips
+
+### 1. MinIO I/O Timeout
+Jika muncul error `dial tcp ... i/o timeout`, pastikan:
+- Server MinIO Anda dapat diakses dari internet (Check Firewall/Security Group).
+- Jika dideploy di Render, Render harus bisa melakukan outbound request ke IP/Domain MinIO tersebut.
+- `MINIO_USE_SSL` diset ke `true` jika menggunakan HTTPS (Port 443).
+
+### 2. Feed Kosong
+Jika halaman depan kosong, cek:
+- Apakah database sudah ada isinya? (Gunakan CURL Create Post di atas).
+- Cek log backend untuk melihat apakah ada error saat `GetPosts`.
+
+### 3. Google Login Error
+- Cek `VITE_GOOGLE_CLIENT_ID` di frontend sudah sama dengan `GOOGLE_CLIENT_ID` di backend.
+- Pastikan `GOOGLE_REDIRECT` di backend mengarah ke URL callback yang benar.
+
+---
 
 ## 🚀 Deployment (Render)
 
-Project ini sudah dikonfigurasi untuk dideploy ke Render menggunakan **Blueprint**.
+1. Gunakan file `render.yaml` (Blueprint).
+2. Isi Environment Variables:
+   - `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT`
+   - `MINIO_ENDPOINT`, `MINIO_ACCESS_KEY`, `MINIO_SECRET_KEY`, `MINIO_BUCKET`, `MINIO_PUBLIC_URL`
+   - `JWT_SECRET` (Random string)
+   - `ALLOWED_ORIGINS` (Contoh: `https://your-frontend.onrender.com,http://localhost:5173`)
 
-1. **Hubungkan GitHub**: Pastikan akun GitHub Anda sudah terhubung ke Render.
-2. **Blueprint**: Di Dashboard Render, pilih **New** > **Blueprint**.
-3. **Pilih Repo**: Pilih repository `SenaPutra/barangtidakdijual`.
-4. **Environment Variables**: Render akan otomatis membaca file `render.yaml`. Anda perlu mengisi secara manual di dashboard Render:
-   - `GOOGLE_CLIENT_ID`
-   - `GOOGLE_CLIENT_SECRET
-   - `ALLOWED_ORIGINS` (Contoh: `https://barangtidakdijual-frontend-v2.onrender.com,http://localhost:5173`)
-   - `MINIO_ACCESS_KEY`
-   - `MINIO_SECRET_KEY``
-   - `VITE_GOOGLE_CLIENT_ID` (sama dengan GOOGLE_CLIENT_ID)
-5. **Database**: Render akan otomatis membuatkan instance Postgres secara gratis.
-
-
----
 Dibuat dengan ❤️ oleh Jules.

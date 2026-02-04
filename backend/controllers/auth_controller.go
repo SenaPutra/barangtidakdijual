@@ -102,20 +102,22 @@ func GoogleCallback(c *gin.Context) {
 	}
 
 	if code == "" {
+		utils.Logger.Warn("GoogleCallback: Code missing", zap.Any("request_id", requestID))
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Code is required"})
 		return
 	}
 
+	utils.Logger.Info("GoogleCallback: Exchanging code", zap.Any("request_id", requestID), zap.String("redirect_url", googleOauthConfig.RedirectURL))
 	token, err := googleOauthConfig.Exchange(context.Background(), code)
 	if err != nil {
-		utils.Logger.Info("GoogleCallback: First exchange failed, trying postmessage", zap.Any("request_id", requestID), zap.Error(err))
+		utils.Logger.Info("GoogleCallback: Primary exchange failed, trying postmessage", zap.Any("request_id", requestID), zap.Error(err))
 		origRedirect := googleOauthConfig.RedirectURL
 		googleOauthConfig.RedirectURL = "postmessage"
 		token, err = googleOauthConfig.Exchange(context.Background(), code)
 		googleOauthConfig.RedirectURL = origRedirect // Restore
 
 		if err != nil {
-			utils.Logger.Error("GoogleCallback: Token exchange failed", zap.Any("request_id", requestID), zap.Error(err))
+			utils.Logger.Error("GoogleCallback: Token exchange failed", zap.Any("request_id", requestID), zap.Error(err), zap.String("code", code))
 			c.JSON(http.StatusBadRequest, gin.H{"error": "Failed to exchange token: " + err.Error()})
 			return
 		}
@@ -141,6 +143,8 @@ func GoogleCallback(c *gin.Context) {
 		return
 	}
 
+	utils.Logger.Info("GoogleCallback: User info retrieved", zap.Any("request_id", requestID), zap.String("email", gu.Email))
+
 	var user models.User
 	if config.DB.Where("google_id = ?", gu.ID).Or("email = ?", gu.Email).First(&user).Error != nil {
 		user = models.User{
@@ -161,5 +165,6 @@ func GoogleCallback(c *gin.Context) {
 	}
 
 	jwtToken, _ := utils.GenerateToken(user.ID)
+	utils.Logger.Info("GoogleCallback: Success", zap.Any("request_id", requestID), zap.Uint("user_id", user.ID))
 	c.JSON(http.StatusOK, gin.H{"token": jwtToken, "user": user})
 }
