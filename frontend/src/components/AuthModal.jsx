@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import { useGoogleLogin } from '@react-oauth/google';
 import api from '../api/axios';
+import Skeleton from './Skeleton';
 
 const AuthModal = ({ onClose }) => {
   const { t } = useTranslation();
@@ -17,11 +18,17 @@ const AuthModal = ({ onClose }) => {
 
   const googleLogin = useGoogleLogin({
     onSuccess: async (tokenResponse) => {
+      setLoading(true);
       try {
         const res = await api.get(`/auth/callback?code=${tokenResponse.code}`);
         login(res.data.user, res.data.token);
         onClose();
-      } catch (err) { console.error('Login failed', err); }
+      } catch (err) {
+        console.error('Login failed', err);
+        setError('Google Login failed');
+      } finally {
+        setLoading(false);
+      }
     },
     flow: 'auth-code',
   });
@@ -46,9 +53,11 @@ const AuthModal = ({ onClose }) => {
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-      <div className="bg-white dark:bg-gray-900 w-full max-w-md rounded-3xl p-8 relative shadow-2xl">
+      <div className="bg-white dark:bg-gray-900 w-full max-w-md rounded-3xl p-8 relative shadow-2xl overflow-hidden">
+        {loading && <div className="absolute top-0 left-0 w-full h-1 bg-gray-100 dark:bg-gray-800 overflow-hidden"><div className="w-full h-full shimmer" /></div>}
+
         <button onClick={onClose} className="absolute top-4 right-4 p-2 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full transition-colors">
-          <X className="w-6 h-6" />
+          <X className="w-6 h-6 dark:text-white" />
         </button>
 
         <div className="text-center mb-8">
@@ -66,9 +75,10 @@ const AuthModal = ({ onClose }) => {
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="w-full px-4 py-3 bg-gray-100 dark:bg-gray-800 rounded-2xl focus:ring-2 focus:ring-red-500 outline-none"
+                className="w-full px-4 py-3 bg-gray-100 dark:bg-gray-800 rounded-2xl focus:ring-2 focus:ring-red-500 outline-none dark:text-white"
                 placeholder="Jules Verne"
                 required
+                disabled={loading}
               />
             </div>
           )}
@@ -78,9 +88,10 @@ const AuthModal = ({ onClose }) => {
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-4 py-3 bg-gray-100 dark:bg-gray-800 rounded-2xl focus:ring-2 focus:ring-red-500 outline-none"
+              className="w-full px-4 py-3 bg-gray-100 dark:bg-gray-800 rounded-2xl focus:ring-2 focus:ring-red-500 outline-none dark:text-white"
               placeholder="user@example.com"
               required
+              disabled={loading}
             />
           </div>
           <div>
@@ -89,18 +100,20 @@ const AuthModal = ({ onClose }) => {
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-4 py-3 bg-gray-100 dark:bg-gray-800 rounded-2xl focus:ring-2 focus:ring-red-500 outline-none"
+              className="w-full px-4 py-3 bg-gray-100 dark:bg-gray-800 rounded-2xl focus:ring-2 focus:ring-red-500 outline-none dark:text-white"
               placeholder="••••••••"
               required
+              disabled={loading}
             />
           </div>
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-red-600 text-white py-3 rounded-full font-bold text-lg hover:bg-red-700 transition-colors disabled:opacity-50 mt-4"
+            className="w-full bg-red-600 text-white py-3 rounded-full font-bold text-lg hover:bg-red-700 transition-colors disabled:opacity-50 mt-4 relative overflow-hidden"
           >
-            {loading ? '...' : (isLogin ? t('auth.login') : t('auth.register'))}
+            {loading && <div className="absolute inset-0 shimmer opacity-30" />}
+            {isLogin ? t('auth.login') : t('auth.register')}
           </button>
         </form>
 
@@ -112,17 +125,19 @@ const AuthModal = ({ onClose }) => {
 
         <button
           onClick={() => googleLogin()}
-          className="w-full border-2 border-gray-200 dark:border-gray-700 py-3 rounded-full font-bold flex items-center justify-center gap-2 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
+          disabled={loading}
+          className="w-full border-2 border-gray-200 dark:border-gray-700 py-3 rounded-full font-bold flex items-center justify-center gap-2 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors dark:text-white disabled:opacity-50"
         >
           <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="" className="w-5 h-5" />
           {t('auth.google')}
         </button>
 
         <div className="mt-8 text-center text-sm">
-          <span className="text-gray-500 dark:text-gray-400 dark:text-gray-500 font-semibold">{isLogin ? t('auth.no_account') : t('auth.have_account')} </span>
+          <span className="text-gray-500 dark:text-gray-400 font-semibold">{isLogin ? t('auth.no_account') : t('auth.have_account')} </span>
           <button
             onClick={() => setIsLogin(!isLogin)}
             className="text-red-600 font-bold hover:underline"
+            disabled={loading}
           >
             {isLogin ? t('auth.register') : t('auth.login')}
           </button>

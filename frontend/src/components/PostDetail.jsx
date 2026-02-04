@@ -1,14 +1,33 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { X, Heart, MessageCircle, Send } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import api from '../api/axios';
+import Skeleton from './Skeleton';
 
-const PostDetail = ({ post, onClose, onUpdate, onOpenAuthModal }) => {
+const PostDetail = ({ post: initialPost, onClose, onUpdate, onOpenAuthModal }) => {
   const { t } = useTranslation();
   const { user } = useAuth();
+  const [post, setPost] = useState(initialPost);
+  const [loading, setLoading] = useState(true);
   const [comment, setComment] = useState('');
   const [replyTo, setReplyTo] = useState(null);
+
+  const fetchPostDetails = async () => {
+    setLoading(true);
+    try {
+      const res = await api.get(`/posts/${initialPost.id}`);
+      setPost(res.data);
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchPostDetails();
+  }, [initialPost.id]);
 
   const handleLike = async () => {
     if (!user) {
@@ -16,13 +35,13 @@ const PostDetail = ({ post, onClose, onUpdate, onOpenAuthModal }) => {
       return;
     }
     try {
-      // Check if already liked
       const isLiked = post.likes?.some(l => l.user_id === user.id);
       if (isLiked) {
         await api.post(`/posts/${post.id}/unlike`);
       } else {
         await api.post(`/posts/${post.id}/like`);
       }
+      fetchPostDetails();
       onUpdate();
     } catch (err) {
       console.error(err);
@@ -40,6 +59,7 @@ const PostDetail = ({ post, onClose, onUpdate, onOpenAuthModal }) => {
       await api.post(`/posts/${post.id}/comments`, { content: comment, parent_id: replyTo?.id });
       setComment('');
       setReplyTo(null);
+      fetchPostDetails();
       onUpdate();
     } catch (err) {
       console.error(err);
@@ -84,40 +104,59 @@ const PostDetail = ({ post, onClose, onUpdate, onOpenAuthModal }) => {
           <div className="flex-1 border-t dark:border-gray-700 pt-6">
             <h3 className="font-bold mb-4 dark:text-white">{t('post.comment')}</h3>
             <div className="space-y-4">
-              {post.comments?.filter(c => !c.parent_id).map(cmt => (
-                <div key={cmt.id} className="space-y-3">
+              {loading ? (
+                <>
                   <div className="flex gap-3">
-                    <img src={cmt.user?.picture} alt="" className="w-8 h-8 rounded-full" />
+                    <Skeleton className="w-8 h-8 rounded-full" />
                     <div className="flex-1">
-                      <div className="bg-gray-50 dark:bg-gray-800 p-3 rounded-2xl">
-                        <p className="text-sm font-bold mb-1 dark:text-white">{cmt.user?.name}</p>
-                        <p className="text-sm dark:text-gray-200">{cmt.content}</p>
-                      </div>
-                      <button
-                        onClick={() => {
-                          if (!user) onOpenAuthModal();
-                          else setReplyTo(cmt);
-                        }}
-                        className="text-xs font-bold text-gray-500 dark:text-gray-400 mt-1 ml-2 hover:text-red-500"
-                      >
-                        {t('post.reply')}
-                      </button>
+                      <Skeleton className="h-16 w-full rounded-2xl" />
                     </div>
                   </div>
-
-                  {cmt.replies?.map(reply => (
-                    <div key={reply.id} className="flex gap-3 ml-10">
-                      <img src={reply.user?.picture} alt="" className="w-6 h-6 rounded-full" />
-                      <div className="bg-gray-50 dark:bg-gray-800 p-3 rounded-2xl flex-1">
-                        <p className="text-xs font-bold mb-1 dark:text-white">{reply.user?.name}</p>
-                        <p className="text-sm dark:text-gray-200">{reply.content}</p>
+                  <div className="flex gap-3">
+                    <Skeleton className="w-8 h-8 rounded-full" />
+                    <div className="flex-1">
+                      <Skeleton className="h-12 w-3/4 rounded-2xl" />
+                    </div>
+                  </div>
+                </>
+              ) : (
+                <>
+                  {post.comments?.filter(c => !c.parent_id).map(cmt => (
+                    <div key={cmt.id} className="space-y-3">
+                      <div className="flex gap-3">
+                        <img src={cmt.user?.picture} alt="" className="w-8 h-8 rounded-full" />
+                        <div className="flex-1">
+                          <div className="bg-gray-50 dark:bg-gray-800 p-3 rounded-2xl">
+                            <p className="text-sm font-bold mb-1 dark:text-white">{cmt.user?.name}</p>
+                            <p className="text-sm dark:text-gray-200">{cmt.content}</p>
+                          </div>
+                          <button
+                            onClick={() => {
+                              if (!user) onOpenAuthModal();
+                              else setReplyTo(cmt);
+                            }}
+                            className="text-xs font-bold text-gray-500 dark:text-gray-400 mt-1 ml-2 hover:text-red-500"
+                          >
+                            {t('post.reply')}
+                          </button>
+                        </div>
                       </div>
+
+                      {cmt.replies?.map(reply => (
+                        <div key={reply.id} className="flex gap-3 ml-10">
+                          <img src={reply.user?.picture} alt="" className="w-6 h-6 rounded-full" />
+                          <div className="bg-gray-50 dark:bg-gray-800 p-3 rounded-2xl flex-1">
+                            <p className="text-xs font-bold mb-1 dark:text-white">{reply.user?.name}</p>
+                            <p className="text-sm dark:text-gray-200">{reply.content}</p>
+                          </div>
+                        </div>
+                      ))}
                     </div>
                   ))}
-                </div>
-              ))}
-              {(!post.comments || post.comments.length === 0) && (
-                <p className="text-center text-gray-500 py-4 italic">{t('post.no_comments', 'No comments yet.')}</p>
+                  {(!post.comments || post.comments.length === 0) && (
+                    <p className="text-center text-gray-500 py-4 italic">{t('post.no_comments', 'No comments yet.')}</p>
+                  )}
+                </>
               )}
             </div>
           </div>
@@ -137,7 +176,7 @@ const PostDetail = ({ post, onClose, onUpdate, onOpenAuthModal }) => {
                   value={comment}
                   onChange={(e) => setComment(e.target.value)}
                   onFocus={() => { if (!user) onOpenAuthModal(); }}
-                  placeholder={user ? t('post.comment') : t('post.login_to_comment', 'Login to comment...')}
+                  placeholder={user ? t('header.comment') : t('post.login_to_comment', 'Login to comment...')}
                   className="w-full bg-gray-100 dark:bg-gray-800 dark:text-white px-4 py-3 rounded-full focus:outline-none focus:ring-2 focus:ring-red-500"
                 />
                 <button type="submit" className="absolute right-2 top-1/2 -translate-y-1/2 p-2 text-red-600">
