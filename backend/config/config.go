@@ -1,6 +1,7 @@
 package config
 
 import (
+	"fmt"
 	"log"
 	"os"
 
@@ -29,9 +30,22 @@ var DB *gorm.DB
 
 func LoadConfig() *Config {
 	godotenv.Load()
+
+	dbURL := getEnv("DATABASE_URL", "")
+	if dbURL == "" {
+		// Fallback to individual components for local dev
+		dbHost := getEnv("DB_HOST", "localhost")
+		dbUser := getEnv("DB_USER", "user")
+		dbPass := getEnv("DB_PASSWORD", "password")
+		dbName := getEnv("DB_NAME", "barangtidakdijual")
+		dbPort := getEnv("DB_PORT", "5432")
+		dbURL = fmt.Sprintf("host=%s user=%s password=%s dbname=%s port=%s sslmode=disable",
+			dbHost, dbUser, dbPass, dbName, dbPort)
+	}
+
 	return &Config{
 		Port:           getEnv("PORT", "8080"),
-		DatabaseURL:    getEnv("DATABASE_URL", ""),
+		DatabaseURL:    dbURL,
 		GoogleClientID: getEnv("GOOGLE_CLIENT_ID", ""),
 		GoogleSecret:   getEnv("GOOGLE_SECRET", ""),
 		GoogleRedirect: getEnv("GOOGLE_REDIRECT", "http://localhost:8080/auth/callback"),
