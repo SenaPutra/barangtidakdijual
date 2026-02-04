@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: barangtidakdijual-backend
+    name: barangtidakdijual-backend-v2
     runtime: go
     buildCommand: cd backend && go build -o ../main main.go
     startCommand: ./main
@@ -9,8 +9,10 @@ services:
         value: 8080
       - key: DATABASE_URL
         fromDatabase:
-          name: barangtidakdijual-db
+          name: barangtidakdijual-db-v2
           property: connectionString
+      - key: ALLOWED_ORIGINS
+        value: https://barangtidakdijual-frontend-v2.onrender.com,http://localhost:5173
       - key: MINIO_ENDPOINT
         sync: false
       - key: MINIO_ACCESS_KEY
@@ -21,26 +23,26 @@ services:
         value: "true"
       - key: MINIO_BUCKET
         sync: false
+      - key: MINIO_PUBLIC_URL
+        sync: false
       - key: GOOGLE_CLIENT_ID
         sync: false
       - key: GOOGLE_CLIENT_SECRET
         sync: false
-      - key: GOOGLE_REDIRECT_URL
-        value: https://barangtidakdijual-backend.onrender.com/auth/callback
+      - key: GOOGLE_REDIRECT
+        value: https://barangtidakdijual-backend-v2.onrender.com/auth/callback
 
   - type: web
-    name: barangtidakdijual-frontend
+    name: barangtidakdijual-frontend-v2
     runtime: static
     buildCommand: cd frontend && npm install && npm run build
     staticPublishPath: ./frontend/dist
     envVars:
       - key: VITE_API_URL
-        fromService:
-          name: barangtidakdijual-backend
-          property: host
+        value: https://barangtidakdijual-backend-v2.onrender.com
       - key: VITE_GOOGLE_CLIENT_ID
         sync: false
 
 databases:
-  - name: barangtidakdijual-db
+  - name: barangtidakdijual-db-v2
     plan: free

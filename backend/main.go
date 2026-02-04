@@ -25,7 +25,10 @@ func main() {
 	r := gin.Default()
 	r.Use(middleware.LoggerMiddleware())
 
-	allowedOrigins := []string{"http://localhost:5173"}
+	allowedOrigins := []string{
+		"http://localhost:5173",
+		"https://barangtidakdijual-frontend-v2.onrender.com",
+	}
 	if envOrigins := os.Getenv("ALLOWED_ORIGINS"); envOrigins != "" {
 		allowedOrigins = append(allowedOrigins, strings.Split(envOrigins, ",")...)
 	}
