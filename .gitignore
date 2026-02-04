@@ -1,0 +1,17 @@
+# Node
+node_modules/
+dist/
+.env
+
+# Go
+backend/backend
+*.exe
+*.test
+bin/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
