@@ -48,12 +48,12 @@ func LoadConfig() *Config {
 		DatabaseURL:    dbURL,
 		GoogleClientID: getEnv("GOOGLE_CLIENT_ID", ""),
 		GoogleSecret:   getEnv("GOOGLE_CLIENT_SECRET", ""), // Fixed to match render.yaml and standard
-		GoogleRedirect: getEnv("GOOGLE_REDIRECT", "http://localhost:8080/auth/callback"),
+		GoogleRedirect: getEnv("GOOGLE_REDIRECT_URL", "http://localhost:8080/auth/callback"),
 		JWTSecret:      getEnv("JWT_SECRET", "secret"),
 		MinioEndpoint:  getEnv("MINIO_ENDPOINT", "localhost:9000"),
 		MinioAccessKey: getEnv("MINIO_ACCESS_KEY", "minioadmin"),
 		MinioSecretKey: getEnv("MINIO_SECRET_KEY", "minioadmin"),
-		MinioUseSSL:    getEnv("MINIO_USE_SSL", "false"),
+		MinioUseSSL:    getEnv("MINIO_USE_SSL", "true"),
 		MinioBucket:    getEnv("MINIO_BUCKET", "barangtidakdijual"),
 		MinioPublicURL: getEnv("MINIO_PUBLIC_URL", ""),
 	}
