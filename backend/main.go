@@ -19,6 +19,7 @@ func main() {
 
 	config.InitDB(cfg)
 	utils.InitMinio(cfg)
+	utils.InitJWT(cfg)
 	controllers.InitAuth(cfg)
 
 	r := gin.New()

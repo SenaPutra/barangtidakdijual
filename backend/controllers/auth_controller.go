@@ -12,6 +12,7 @@ import (
 	"golang.org/x/crypto/bcrypt"
 	"golang.org/x/oauth2"
 	"golang.org/x/oauth2/google"
+	"go.uber.org/zap"
 )
 
 var googleOauthConfig *oauth2.Config
@@ -27,6 +28,7 @@ func InitAuth(cfg *config.Config) {
 }
 
 func Register(c *gin.Context) {
+	requestID, _ := c.Get("requestID")
 	var input struct {
 		Email    string `json:"email" binding:"required,email"`
 		Password string `json:"password" binding:"required,min=6"`
@@ -36,7 +38,13 @@ func Register(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
-	hashedPassword, _ := bcrypt.GenerateFromPassword([]byte(input.Password), bcrypt.DefaultCost)
+	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(input.Password), bcrypt.DefaultCost)
+	if err != nil {
+		utils.Logger.Error("Register: bcrypt failed", zap.Any("request_id", requestID), zap.Error(err))
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to process password"})
+		return
+	}
+
 	user := models.User{
 		Email:    input.Email,
 		Password: string(hashedPassword),
@@ -44,6 +52,7 @@ func Register(c *gin.Context) {
 		Picture:  "https://www.gravatar.com/avatar/00000000000000000000000000000000?d=mp&f=y",
 	}
 	if err := config.DB.Create(&user).Error; err != nil {
+		utils.Logger.Warn("Register: Email conflict", zap.Any("request_id", requestID), zap.String("email", input.Email))
 		c.JSON(http.StatusConflict, gin.H{"error": "Email already exists"})
 		return
 	}
@@ -52,6 +61,7 @@ func Register(c *gin.Context) {
 }
 
 func Login(c *gin.Context) {
+	requestID, _ := c.Get("requestID")
 	var input struct {
 		Email    string `json:"email" binding:"required"`
 		Password string `json:"password" binding:"required"`
@@ -62,10 +72,12 @@ func Login(c *gin.Context) {
 	}
 	var user models.User
 	if err := config.DB.Where("email = ?", input.Email).First(&user).Error; err != nil {
+		utils.Logger.Info("Login: User not found", zap.Any("request_id", requestID), zap.String("email", input.Email))
 		c.JSON(http.StatusUnauthorized, gin.H{"error": "Invalid email or password"})
 		return
 	}
 	if err := bcrypt.CompareHashAndPassword([]byte(user.Password), []byte(input.Password)); err != nil {
+		utils.Logger.Info("Login: Wrong password", zap.Any("request_id", requestID), zap.String("email", input.Email))
 		c.JSON(http.StatusUnauthorized, gin.H{"error": "Invalid email or password"})
 		return
 	}
@@ -78,6 +90,7 @@ func GoogleLogin(c *gin.Context) {
 }
 
 func GoogleCallback(c *gin.Context) {
+	requestID, _ := c.Get("requestID")
 	var input struct {
 		Code string `json:"code"`
 	}
@@ -95,13 +108,14 @@ func GoogleCallback(c *gin.Context) {
 
 	token, err := googleOauthConfig.Exchange(context.Background(), code)
 	if err != nil {
-		// Try with "postmessage" if the configured one fails (common with React libs)
+		utils.Logger.Info("GoogleCallback: First exchange failed, trying postmessage", zap.Any("request_id", requestID), zap.Error(err))
 		origRedirect := googleOauthConfig.RedirectURL
 		googleOauthConfig.RedirectURL = "postmessage"
 		token, err = googleOauthConfig.Exchange(context.Background(), code)
 		googleOauthConfig.RedirectURL = origRedirect // Restore
 
 		if err != nil {
+			utils.Logger.Error("GoogleCallback: Token exchange failed", zap.Any("request_id", requestID), zap.Error(err))
 			c.JSON(http.StatusBadRequest, gin.H{"error": "Failed to exchange token: " + err.Error()})
 			return
 		}
@@ -109,6 +123,7 @@ func GoogleCallback(c *gin.Context) {
 
 	resp, err := http.Get("https://www.googleapis.com/oauth2/v2/userinfo?access_token=" + token.AccessToken)
 	if err != nil {
+		utils.Logger.Error("GoogleCallback: Failed to get userinfo", zap.Any("request_id", requestID), zap.Error(err))
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Failed to get user info"})
 		return
 	}
@@ -120,7 +135,11 @@ func GoogleCallback(c *gin.Context) {
 		Name    string `json:"name"`
 		Picture string `json:"picture"`
 	}
-	json.NewDecoder(resp.Body).Decode(&gu)
+	if err := json.NewDecoder(resp.Body).Decode(&gu); err != nil {
+		utils.Logger.Error("GoogleCallback: Decode failed", zap.Any("request_id", requestID), zap.Error(err))
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to parse user info"})
+		return
+	}
 
 	var user models.User
 	if config.DB.Where("google_id = ?", gu.ID).Or("email = ?", gu.Email).First(&user).Error != nil {
@@ -130,9 +149,12 @@ func GoogleCallback(c *gin.Context) {
 			Name:     gu.Name,
 			Picture:  gu.Picture,
 		}
-		config.DB.Create(&user)
+		if err := config.DB.Create(&user).Error; err != nil {
+			utils.Logger.Error("GoogleCallback: DB create failed", zap.Any("request_id", requestID), zap.Error(err))
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to create user"})
+			return
+		}
 	} else if user.GoogleID == "" {
-		// Link account if user exists with email but no google id
 		user.GoogleID = gu.ID
 		user.Picture = gu.Picture
 		config.DB.Save(&user)

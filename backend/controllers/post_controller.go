@@ -13,12 +13,16 @@ import (
 	"github.com/jules/barangtidakdijual/models"
 	"github.com/jules/barangtidakdijual/utils"
 	"github.com/minio/minio-go/v7"
+	"go.uber.org/zap"
 )
 
 func CreatePost(c *gin.Context) {
 	userID := c.MustGet("userID").(uint)
+	requestID, _ := c.Get("requestID")
+
 	file, err := c.FormFile("image")
 	if err != nil {
+		utils.Logger.Warn("CreatePost: Image missing", zap.Any("request_id", requestID), zap.Error(err))
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Image is required"})
 		return
 	}
@@ -26,7 +30,8 @@ func CreatePost(c *gin.Context) {
 	fileName := fmt.Sprintf("%s%s", uuid.New().String(), filepath.Ext(file.Filename))
 	src, err := file.Open()
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to open image"})
+		utils.Logger.Error("CreatePost: Failed to open file", zap.Any("request_id", requestID), zap.Error(err))
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to process image"})
 		return
 	}
 	defer src.Close()
@@ -36,11 +41,16 @@ func CreatePost(c *gin.Context) {
 		ContentType: file.Header.Get("Content-Type"),
 	})
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to upload to MinIO: " + err.Error()})
+		utils.Logger.Error("CreatePost: MinIO upload failed",
+			zap.Any("request_id", requestID),
+			zap.Error(err),
+			zap.String("bucket", cfg.MinioBucket),
+			zap.String("endpoint", cfg.MinioEndpoint),
+		)
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to upload image. Please try again later."})
 		return
 	}
 
-	// Construct public URL
 	publicURL := cfg.MinioPublicURL
 	if publicURL == "" {
 		protocol := "http"
@@ -59,10 +69,12 @@ func CreatePost(c *gin.Context) {
 	}
 
 	if err := config.DB.Create(&post).Error; err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to save post"})
+		utils.Logger.Error("CreatePost: DB save failed", zap.Any("request_id", requestID), zap.Error(err))
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to save post to database"})
 		return
 	}
 
+	utils.Logger.Info("CreatePost: Success", zap.Any("request_id", requestID), zap.Uint("post_id", post.ID))
 	c.JSON(http.StatusCreated, post)
 }
 
@@ -74,13 +86,18 @@ func GetPosts(c *gin.Context) {
 		query = query.Where("title ILIKE ? OR description ILIKE ?", "%"+s+"%", "%"+s+"%")
 	}
 
-	query.Order("created_at desc").Find(&posts)
+	if err := query.Order("created_at desc").Find(&posts).Error; err != nil {
+		requestID, _ := c.Get("requestID")
+		utils.Logger.Error("GetPosts: Failed", zap.Any("request_id", requestID), zap.Error(err))
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to fetch posts"})
+		return
+	}
 	c.JSON(http.StatusOK, posts)
 }
 
 func GetPostByID(c *gin.Context) {
 	var post models.Post
-	if err := config.DB.Preload("User").Preload("Likes").Preload("Comments").Preload("Comments.User").Preload("Comments.Replies.User").First(&post, c.Param("id")).Error; err != nil {
+	if err := config.DB.Preload("User").Preload("Likes").Preload("Comments.User").Preload("Comments.Replies.User").First(&post, c.Param("id")).Error; err != nil {
 		c.JSON(http.StatusNotFound, gin.H{"error": "Post not found"})
 		return
 	}
@@ -100,6 +117,11 @@ func DeletePost(c *gin.Context) {
 		return
 	}
 
-	config.DB.Delete(&post)
+	if err := config.DB.Delete(&post).Error; err != nil {
+		requestID, _ := c.Get("requestID")
+		utils.Logger.Error("DeletePost: Failed", zap.Any("request_id", requestID), zap.Error(err), zap.Uint("post_id", post.ID))
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to delete post"})
+		return
+	}
 	c.JSON(http.StatusOK, gin.H{"message": "Post deleted successfully"})
 }

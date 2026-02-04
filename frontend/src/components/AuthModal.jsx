@@ -54,7 +54,7 @@ const AuthModal = ({ onClose }) => {
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
       <div className="bg-white dark:bg-gray-900 w-full max-w-md rounded-3xl p-8 relative shadow-2xl overflow-hidden">
-        {loading && <div className="absolute top-0 left-0 w-full h-1 bg-gray-100 dark:bg-gray-800 overflow-hidden"><div className="w-full h-full shimmer" /></div>}
+        {loading && <div className="absolute top-0 left-0 w-full h-1 bg-gray-100 dark:bg-gray-800 overflow-hidden"><div className="w-full h-full shimmer-overlay" /></div>}
 
         <button onClick={onClose} className="absolute top-4 right-4 p-2 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full transition-colors">
           <X className="w-6 h-6 dark:text-white" />
@@ -112,7 +112,7 @@ const AuthModal = ({ onClose }) => {
             disabled={loading}
             className="w-full bg-red-600 text-white py-3 rounded-full font-bold text-lg hover:bg-red-700 transition-colors disabled:opacity-50 mt-4 relative overflow-hidden"
           >
-            {loading && <div className="absolute inset-0 shimmer opacity-30" />}
+            {loading && <div className="absolute inset-0 shimmer-overlay opacity-30" />}
             {isLogin ? t('auth.login') : t('auth.register')}
           </button>
         </form>
