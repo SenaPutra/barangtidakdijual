@@ -16,16 +16,18 @@ import (
 
 func getFullImageURL(imagePath string) string {
 	if strings.HasPrefix(imagePath, "http") {
-		// If it's already an absolute URL (legacy data), try to fix localhost if needed
+		// If it's already an absolute URL (MinIO or legacy absolute path)
 		cfg := config.LoadConfig()
-		if strings.Contains(imagePath, "localhost:8080") {
+
+		// Fix localhost if needed (for dev environment transitions)
+		if strings.Contains(imagePath, "localhost:8080") && !strings.Contains(cfg.BaseURL, "localhost:8080") {
 			baseURL := strings.TrimSuffix(cfg.BaseURL, "/")
 			return strings.Replace(imagePath, "http://localhost:8080", baseURL, 1)
 		}
 		return imagePath
 	}
 
-	// Construct absolute URL from relative path
+	// Construct absolute URL from relative path (Local storage)
 	cfg := config.LoadConfig()
 	baseURL := strings.TrimSuffix(cfg.BaseURL, "/")
 	return fmt.Sprintf("%s/%s", baseURL, imagePath)
@@ -42,24 +44,38 @@ func CreatePost(c *gin.Context) {
 		return
 	}
 
-	cfg := config.LoadConfig()
-	fileName := fmt.Sprintf("%s%s", uuid.New().String(), filepath.Ext(file.Filename))
-	relativeDir := cfg.UploadsDir
-	filePath := filepath.Join(relativeDir, fileName)
+	var dbImagePath string
 
-	// Save the file to the local uploads directory
-	if err := c.SaveUploadedFile(file, filePath); err != nil {
-		utils.Logger.Error("CreatePost: Local save failed",
-			zap.Any("request_id", requestID),
-			zap.Error(err),
-			zap.String("file_path", filePath),
-		)
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to save image. Technical error: " + err.Error()})
-		return
+	if utils.IsMinioEnabled() {
+		// Upload to MinIO
+		url, err := utils.UploadToMinio(file)
+		if err != nil {
+			utils.Logger.Error("CreatePost: MinIO upload failed",
+				zap.Any("request_id", requestID),
+				zap.Error(err),
+			)
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to upload image to cloud storage"})
+			return
+		}
+		dbImagePath = url
+	} else {
+		// Fallback to local storage
+		cfg := config.LoadConfig()
+		fileName := fmt.Sprintf("%s%s", uuid.New().String(), filepath.Ext(file.Filename))
+		relativeDir := cfg.UploadsDir
+		filePath := filepath.Join(relativeDir, fileName)
+
+		if err := c.SaveUploadedFile(file, filePath); err != nil {
+			utils.Logger.Error("CreatePost: Local save failed",
+				zap.Any("request_id", requestID),
+				zap.Error(err),
+				zap.String("file_path", filePath),
+			)
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to save image locally"})
+			return
+		}
+		dbImagePath = fmt.Sprintf("%s/%s", relativeDir, fileName)
 	}
-
-	// Store relative path in DB
-	dbImagePath := fmt.Sprintf("%s/%s", relativeDir, fileName)
 
 	post := models.Post{
 		Title:       c.PostForm("title"),
@@ -85,8 +101,6 @@ func GetPosts(c *gin.Context) {
 	query := config.DB.Preload("User").Preload("Likes").Preload("Comments")
 
 	if s := c.Query("search"); s != "" {
-		// Improve search by joining User and checking name, title, or description
-		// Note: use posts.title to avoid ambiguity if needed, but GORM handles most simple joins
 		searchTerm := "%" + s + "%"
 		query = query.Joins("User").Where("posts.title ILIKE ? OR posts.description ILIKE ? OR \"User\".name ILIKE ?", searchTerm, searchTerm, searchTerm)
 	}
@@ -98,7 +112,6 @@ func GetPosts(c *gin.Context) {
 		return
 	}
 
-	// Fix URLs on the fly
 	for i := range posts {
 		posts[i].ImageURL = getFullImageURL(posts[i].ImageURL)
 	}

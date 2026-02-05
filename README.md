@@ -9,7 +9,7 @@ Sebuah platform bergaya Pinterest untuk membagikan barang-barang berharga yang t
 - **Database**: PostgreSQL dengan GORM.
 - **Logging**: Zap Logger (Format JSON) dengan Request ID Tracing.
 - **Authentication**: Google OAuth 2.0 (Auth Code Flow) & Email/Password.
-- **Storage**: Local Storage (Served statically via `/uploads`).
+- **Storage**: MinIO / S3 compatible storage (Recommended for Render persistence) with local fallback.
 - **Diagnostics**: `/health` endpoint dan Request ID di setiap log.
 
 ### Frontend (React + Vite)
@@ -52,22 +52,31 @@ curl -X GET http://localhost:8080/posts
 2. **Authorized redirect URIs**:
    - `http://localhost:8080/auth/callback`
    - `https://barangtidakdijual-backend-v2.onrender.com/auth/callback`
-   - **PENTING**: Jika menggunakan plugin React OAuth, tambahkan juga `postmessage` di whitelist jika diminta.
-   - **WARNING**: Redirect URI di Google Console harus **SAMA PERSIS** dengan yang ada di Environment Variable (Check protocol `http` vs `https`).
 
 ---
 
-## 🚀 Deployment (Render)
+## 🚀 Deployment (Render & Storage)
 
-Project ini menggunakan **Local Storage**. Agar file tidak hilang saat deploy ulang:
+Project ini mendukung **MinIO / S3** untuk penyimpanan gambar yang persisten.
 
-1. **Persistent Disk**: Di Dashboard Render, tambahkan **Disk** ke service backend.
-   - Name: `uploads-disk`
-   - Mount Path: `/uploads`
-2. **Environment Variables**:
-   - `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT` (atau `GOOGLE_REDIRECT_URL`)
-   - `BASE_URL`: URL backend Anda (e.g., `https://barangtidakdijual-backend-v2.onrender.com`)
-   - `JWT_SECRET`: String random untuk security.
-   - `ALLOWED_ORIGINS`: Origins yang diizinkan (CORS).
+### 1. MinIO / S3 Storage (Recommended)
+Set environment variables berikut agar gambar tidak hilang saat redeploy:
+- `MINIO_ENDPOINT`: URL endpoint (e.g., `s3.amazonaws.com` atau endpoint MinIO Anda).
+- `MINIO_ACCESS_KEY`: Access key Anda.
+- `MINIO_SECRET_KEY`: Secret key Anda.
+- `MINIO_BUCKET`: Nama bucket (default: `barangtidakdijual`).
+- `MINIO_REGION`: Region bucket (e.g., `us-east-1`).
+- `MINIO_USE_SSL`: `true` jika menggunakan HTTPS.
+
+### 2. Local Storage (Fallback)
+Jika environment variable MinIO tidak diset, sistem akan menggunakan local storage.
+**PENTING**: Di Dashboard Render, Anda harus menambahkan **Disk** ke service backend.
+- Name: `uploads-disk`
+- Mount Path: `/app/uploads` (Sesuaikan dengan `UPLOADS_DIR`)
+
+### 3. General Environment Variables
+- `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT`
+- `BASE_URL`: URL backend Anda (e.g., `https://backend.onrender.com`)
+- `JWT_SECRET`: String random untuk security.
 
 Dibuat dengan ❤️ oleh Jules.
