@@ -1,7 +1,20 @@
 {
   "header": { "search": "Search items...", "login": "Login", "create": "Create Post", "logout": "Logout" },
-  "home": { "title": "Items Not For Sale", "subtitle": "Discover things that money can't buy." },
-  "post": { "title": "Title", "description": "Description", "upload": "Upload Image", "submit": "Post", "cancel": "Cancel", "like": "Like", "comment": "Comment", "reply": "Reply" },
+  "home": { "title": "Not For Sale", "subtitle": "Discover items that money can't buy." },
+  "post": {
+    "title": "Title",
+    "description": "Description",
+    "upload": "Upload Image",
+    "submit": "Post",
+    "cancel": "Cancel",
+    "like": "Like",
+    "comment": "Comment",
+    "reply": "Reply",
+    "delete": "Delete Post",
+    "confirm_delete": "Are you sure you want to delete this post?",
+    "no_comments": "No comments yet.",
+    "login_to_comment": "Login to comment..."
+  },
   "auth": {
     "login": "Login",
     "register": "Register",

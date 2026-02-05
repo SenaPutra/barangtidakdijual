@@ -14,6 +14,23 @@ import (
 	"go.uber.org/zap"
 )
 
+func getFullImageURL(imagePath string) string {
+	if strings.HasPrefix(imagePath, "http") {
+		// If it's already an absolute URL (legacy data), try to fix localhost if needed
+		cfg := config.LoadConfig()
+		if strings.Contains(imagePath, "localhost:8080") {
+			baseURL := strings.TrimSuffix(cfg.BaseURL, "/")
+			return strings.Replace(imagePath, "http://localhost:8080", baseURL, 1)
+		}
+		return imagePath
+	}
+
+	// Construct absolute URL from relative path
+	cfg := config.LoadConfig()
+	baseURL := strings.TrimSuffix(cfg.BaseURL, "/")
+	return fmt.Sprintf("%s/%s", baseURL, imagePath)
+}
+
 func CreatePost(c *gin.Context) {
 	userID := c.MustGet("userID").(uint)
 	requestID, _ := c.Get("requestID")
@@ -27,7 +44,8 @@ func CreatePost(c *gin.Context) {
 
 	cfg := config.LoadConfig()
 	fileName := fmt.Sprintf("%s%s", uuid.New().String(), filepath.Ext(file.Filename))
-	filePath := filepath.Join(cfg.UploadsDir, fileName)
+	relativeDir := cfg.UploadsDir
+	filePath := filepath.Join(relativeDir, fileName)
 
 	// Save the file to the local uploads directory
 	if err := c.SaveUploadedFile(file, filePath); err != nil {
@@ -40,14 +58,13 @@ func CreatePost(c *gin.Context) {
 		return
 	}
 
-	// Construct image URL
-	baseURL := strings.TrimSuffix(cfg.BaseURL, "/")
-	imageURL := fmt.Sprintf("%s/%s/%s", baseURL, cfg.UploadsDir, fileName)
+	// Store relative path in DB
+	dbImagePath := fmt.Sprintf("%s/%s", relativeDir, fileName)
 
 	post := models.Post{
 		Title:       c.PostForm("title"),
 		Description: c.PostForm("description"),
-		ImageURL:    imageURL,
+		ImageURL:    dbImagePath,
 		UserID:      userID,
 	}
 
@@ -57,6 +74,8 @@ func CreatePost(c *gin.Context) {
 		return
 	}
 
+	// Return with full URL
+	post.ImageURL = getFullImageURL(post.ImageURL)
 	utils.Logger.Info("CreatePost: Success", zap.Any("request_id", requestID), zap.Uint("post_id", post.ID))
 	c.JSON(http.StatusCreated, post)
 }
@@ -75,6 +94,12 @@ func GetPosts(c *gin.Context) {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to fetch posts"})
 		return
 	}
+
+	// Fix URLs on the fly
+	for i := range posts {
+		posts[i].ImageURL = getFullImageURL(posts[i].ImageURL)
+	}
+
 	c.JSON(http.StatusOK, posts)
 }
 
@@ -84,6 +109,8 @@ func GetPostByID(c *gin.Context) {
 		c.JSON(http.StatusNotFound, gin.H{"error": "Post not found"})
 		return
 	}
+
+	post.ImageURL = getFullImageURL(post.ImageURL)
 	c.JSON(http.StatusOK, post)
 }
 
