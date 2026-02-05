@@ -1,7 +1,20 @@
 {
   "header": { "search": "Cari barang...", "login": "Masuk", "create": "Buat Postingan", "logout": "Keluar" },
   "home": { "title": "Barang Tidak Dijual", "subtitle": "Temukan barang-barang yang tidak bisa dibeli dengan uang." },
-  "post": { "title": "Judul", "description": "Deskripsi", "upload": "Unggah Gambar", "submit": "Posting", "cancel": "Batal", "like": "Suka", "comment": "Komentar", "reply": "Balas" },
+  "post": {
+    "title": "Judul",
+    "description": "Deskripsi",
+    "upload": "Unggah Gambar",
+    "submit": "Posting",
+    "cancel": "Batal",
+    "like": "Suka",
+    "comment": "Komentar",
+    "reply": "Balas",
+    "delete": "Hapus Postingan",
+    "confirm_delete": "Apakah Anda yakin ingin menghapus postingan ini?",
+    "no_comments": "Belum ada komentar.",
+    "login_to_comment": "Masuk untuk berkomentar..."
+  },
   "auth": {
     "login": "Masuk",
     "register": "Daftar",
