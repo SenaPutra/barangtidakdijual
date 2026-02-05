@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
-import { X, Upload, CheckCircle2 } from 'lucide-react';
+import { X, Upload } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import api from '../api/axios';
 import LoadingSpinner from './LoadingSpinner';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 
 const CreatePostModal = ({ onClose, onSuccess }) => {
   const { t } = useTranslation();
@@ -43,22 +43,22 @@ const CreatePostModal = ({ onClose, onSuccess }) => {
   };
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-950/40 backdrop-blur-md">
+    <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-950/40 backdrop-blur-md overflow-y-auto">
       <motion.div
         initial={{ opacity: 0, scale: 0.95, y: 30 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
-        className="bg-white dark:bg-slate-900 w-full max-w-5xl h-auto rounded-[3rem] p-10 relative overflow-hidden shadow-2xl border border-white/20 dark:border-slate-800"
+        className="bg-white dark:bg-slate-900 w-full max-w-5xl h-auto max-h-[90vh] rounded-[3rem] p-6 sm:p-10 relative overflow-y-auto shadow-2xl border border-white/20 dark:border-slate-800"
       >
-        <button onClick={onClose} className="absolute top-8 right-8 p-2 text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full transition-all">
+        <button onClick={onClose} className="absolute top-6 right-6 sm:top-8 sm:right-8 p-2 text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full transition-all z-10">
           <X className="w-6 h-6" />
         </button>
 
-        <div className="mb-10">
-          <h2 className="text-4xl font-black text-slate-900 dark:text-white tracking-tighter">{t('header.create')}</h2>
-          <p className="text-slate-500 font-bold uppercase tracking-widest text-xs mt-2">Share your masterpiece with the world</p>
+        <div className="mb-8 sm:mb-10">
+          <h2 className="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tighter">{t('header.create')}</h2>
+          <p className="text-slate-500 font-bold uppercase tracking-widest text-[10px] sm:text-xs mt-2">Share your masterpiece with the world</p>
         </div>
 
-        <form onSubmit={handleSubmit} className="flex flex-col lg:flex-row gap-12">
+        <form onSubmit={handleSubmit} className="flex flex-col lg:flex-row gap-8 lg:gap-12">
           <div className="w-full lg:w-1/2">
             <label className="group flex flex-col items-center justify-center w-full aspect-square lg:h-[450px] border-4 border-dashed border-slate-100 dark:border-slate-800 rounded-[2.5rem] cursor-pointer hover:border-orange-500/50 hover:bg-orange-50/30 dark:hover:bg-orange-950/10 transition-all overflow-hidden relative">
               {preview ? (
@@ -70,10 +70,10 @@ const CreatePostModal = ({ onClose, onSuccess }) => {
                 </div>
               ) : (
                 <div className="flex flex-col items-center p-10 text-center">
-                  <div className="w-20 h-20 bg-slate-50 dark:bg-slate-800 rounded-3xl flex items-center justify-center mb-6 group-hover:scale-110 group-hover:bg-white transition-all shadow-sm">
+                  <div className="w-16 h-16 sm:w-20 sm:h-20 bg-slate-50 dark:bg-slate-800 rounded-3xl flex items-center justify-center mb-6 group-hover:scale-110 group-hover:bg-white transition-all shadow-sm">
                     <Upload className="w-8 h-8 text-slate-400 group-hover:text-orange-500 transition-colors" />
                   </div>
-                  <p className="text-slate-500 dark:text-slate-400 font-black uppercase tracking-[0.2em] text-xs leading-relaxed">
+                  <p className="text-slate-500 dark:text-slate-400 font-black uppercase tracking-[0.2em] text-[10px] sm:text-xs leading-relaxed">
                     {t('post.upload')}
                   </p>
                   <p className="text-[10px] text-slate-400 mt-2 font-bold uppercase">Drag and drop or click to browse</p>
@@ -99,7 +99,7 @@ const CreatePostModal = ({ onClose, onSuccess }) => {
                 placeholder="Give it a name"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                className="w-full px-0 py-3 bg-transparent border-b-2 border-slate-100 dark:border-slate-800 focus:border-orange-500 outline-none font-black text-3xl text-slate-900 dark:text-white transition-all placeholder:text-slate-200 dark:placeholder:text-slate-700"
+                className="w-full px-0 py-3 bg-transparent border-b-2 border-slate-100 dark:border-slate-800 focus:border-orange-500 outline-none font-black text-2xl sm:text-3xl text-slate-900 dark:text-white transition-all placeholder:text-slate-200 dark:placeholder:text-slate-700"
                 disabled={loading}
               />
             </div>
@@ -110,13 +110,13 @@ const CreatePostModal = ({ onClose, onSuccess }) => {
                 placeholder="Tell the story behind this item..."
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                rows="6"
+                rows="4"
                 className="w-full px-6 py-5 bg-slate-50 dark:bg-slate-800/50 rounded-3xl focus:ring-2 focus:ring-orange-500/50 outline-none resize-none text-slate-700 dark:text-slate-200 font-medium transition-all"
                 disabled={loading}
               />
             </div>
 
-            <div className="flex justify-end items-center gap-6 mt-4">
+            <div className="flex justify-end items-center gap-6 mt-4 pb-4 lg:pb-0">
               <button
                 type="button"
                 onClick={onClose}
@@ -130,7 +130,7 @@ const CreatePostModal = ({ onClose, onSuccess }) => {
                 whileTap={{ scale: 0.95 }}
                 type="submit"
                 disabled={loading}
-                className="px-10 py-4 accent-gradient text-white rounded-2xl font-black uppercase tracking-[0.2em] text-xs hover:brightness-110 disabled:opacity-50 flex items-center justify-center gap-3 shadow-xl shadow-orange-500/20"
+                className="px-8 sm:px-10 py-3 sm:py-4 accent-gradient text-white rounded-2xl font-black uppercase tracking-[0.2em] text-[10px] sm:text-xs hover:brightness-110 disabled:opacity-50 flex items-center justify-center gap-3 shadow-xl shadow-orange-500/20"
               >
                 {loading && <LoadingSpinner size="sm" color="white" />}
                 {t('post.submit')}
