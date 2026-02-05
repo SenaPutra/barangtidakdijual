@@ -44,7 +44,7 @@ func LoadConfig() *Config {
 		DatabaseURL:    dbURL,
 		GoogleClientID: getEnv("GOOGLE_CLIENT_ID", ""),
 		GoogleSecret:   getEnv("GOOGLE_CLIENT_SECRET", ""),
-		GoogleRedirect: getEnv("GOOGLE_REDIRECT", "http://localhost:8080/auth/callback"),
+		GoogleRedirect: getEnv("GOOGLE_REDIRECT_URL", "http://localhost:8080/auth/callback"),
 		JWTSecret:      getEnv("JWT_SECRET", "secret"),
 		UploadsDir:     getEnv("UPLOADS_DIR", "uploads"),
 		BaseURL:        getEnv("BASE_URL", "http://localhost:8080"),
