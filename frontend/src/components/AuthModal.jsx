@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import { useGoogleLogin } from '@react-oauth/google';
 import api from '../api/axios';
-import Skeleton from './Skeleton';
+import LoadingSpinner from './LoadingSpinner';
 
 const AuthModal = ({ onClose }) => {
   const { t } = useTranslation();
@@ -53,9 +53,7 @@ const AuthModal = ({ onClose }) => {
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-      <div className="bg-white dark:bg-gray-900 w-full max-w-md rounded-3xl p-8 relative shadow-2xl overflow-hidden">
-        {loading && <div className="absolute top-0 left-0 w-full h-1 bg-gray-100 dark:bg-gray-800 overflow-hidden"><div className="w-full h-full shimmer-overlay" /></div>}
-
+      <div className="bg-white dark:bg-gray-900 w-full max-w-md rounded-3xl p-8 relative shadow-2xl">
         <button onClick={onClose} className="absolute top-4 right-4 p-2 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full transition-colors">
           <X className="w-6 h-6 dark:text-white" />
         </button>
@@ -110,9 +108,9 @@ const AuthModal = ({ onClose }) => {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-red-600 text-white py-3 rounded-full font-bold text-lg hover:bg-red-700 transition-colors disabled:opacity-50 mt-4 relative overflow-hidden"
+            className="w-full bg-red-600 text-white py-3 rounded-full font-bold text-lg hover:bg-red-700 transition-colors disabled:opacity-50 mt-4 flex items-center justify-center gap-3"
           >
-            {loading && <div className="absolute inset-0 shimmer-overlay opacity-30" />}
+            {loading && <LoadingSpinner size="sm" color="white" />}
             {isLogin ? t('auth.login') : t('auth.register')}
           </button>
         </form>
@@ -128,8 +126,14 @@ const AuthModal = ({ onClose }) => {
           disabled={loading}
           className="w-full border-2 border-gray-200 dark:border-gray-700 py-3 rounded-full font-bold flex items-center justify-center gap-2 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors dark:text-white disabled:opacity-50"
         >
-          <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="" className="w-5 h-5" />
-          {t('auth.google')}
+          {loading ? (
+            <LoadingSpinner size="sm" />
+          ) : (
+            <>
+              <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="" className="w-5 h-5" />
+              {t('auth.google')}
+            </>
+          )}
         </button>
 
         <div className="mt-8 text-center text-sm">

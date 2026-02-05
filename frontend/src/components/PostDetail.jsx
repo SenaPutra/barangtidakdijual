@@ -3,7 +3,7 @@ import { X, Heart, MessageCircle, Send } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import api from '../api/axios';
-import Skeleton from './Skeleton';
+import LoadingSpinner from './LoadingSpinner';
 
 const PostDetail = ({ post: initialPost, onClose, onUpdate, onOpenAuthModal }) => {
   const { t } = useTranslation();
@@ -75,8 +75,13 @@ const PostDetail = ({ post: initialPost, onClose, onUpdate, onOpenAuthModal }) =
           <X className="w-6 h-6 dark:text-white" />
         </button>
 
-        <div className="w-full md:w-1/2 h-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center">
+        <div className="w-full md:w-1/2 h-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center relative">
           <img src={post.image_url} alt={post.title} className="max-w-full max-h-full object-contain" />
+          {loading && (
+            <div className="absolute inset-0 flex items-center justify-center bg-gray-100/50 dark:bg-gray-800/50">
+              <LoadingSpinner />
+            </div>
+          )}
         </div>
 
         <div className="w-full md:w-1/2 h-full flex flex-col p-6 overflow-y-auto">
@@ -105,20 +110,9 @@ const PostDetail = ({ post: initialPost, onClose, onUpdate, onOpenAuthModal }) =
             <h3 className="font-bold mb-4 dark:text-white">{t('post.comment')}</h3>
             <div className="space-y-4">
               {loading ? (
-                <>
-                  <div className="flex gap-3">
-                    <Skeleton className="w-8 h-8 rounded-full" />
-                    <div className="flex-1">
-                      <Skeleton className="h-16 w-full rounded-2xl" />
-                    </div>
-                  </div>
-                  <div className="flex gap-3">
-                    <Skeleton className="w-8 h-8 rounded-full" />
-                    <div className="flex-1">
-                      <Skeleton className="h-12 w-3/4 rounded-2xl" />
-                    </div>
-                  </div>
-                </>
+                <div className="py-10">
+                  <LoadingSpinner />
+                </div>
               ) : (
                 <>
                   {post.comments?.filter(c => !c.parent_id).map(cmt => (
@@ -176,7 +170,7 @@ const PostDetail = ({ post: initialPost, onClose, onUpdate, onOpenAuthModal }) =
                   value={comment}
                   onChange={(e) => setComment(e.target.value)}
                   onFocus={() => { if (!user) onOpenAuthModal(); }}
-                  placeholder={user ? t('header.comment') : t('post.login_to_comment', 'Login to comment...')}
+                  placeholder={user ? t('post.comment') : t('post.login_to_comment', 'Login to comment...')}
                   className="w-full bg-gray-100 dark:bg-gray-800 dark:text-white px-4 py-3 rounded-full focus:outline-none focus:ring-2 focus:ring-red-500"
                 />
                 <button type="submit" className="absolute right-2 top-1/2 -translate-y-1/2 p-2 text-red-600">

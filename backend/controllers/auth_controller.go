@@ -125,16 +125,18 @@ func GoogleCallback(c *gin.Context) {
 	token, err := googleOauthConfig.Exchange(context.Background(), code)
 	if err != nil {
 		utils.Logger.Info("GoogleCallback: Primary exchange failed, trying postmessage", zap.Any("request_id", requestID), zap.Error(err))
-		origRedirect := googleOauthConfig.RedirectURL
-		googleOauthConfig.RedirectURL = "postmessage"
-		token, err = googleOauthConfig.Exchange(context.Background(), code)
-		googleOauthConfig.RedirectURL = origRedirect // Restore
 
+		// Create a temporary config for postmessage to avoid race conditions and global state mutation
+		postMessageConfig := *googleOauthConfig
+		postMessageConfig.RedirectURL = "postmessage"
+
+		token, err = postMessageConfig.Exchange(context.Background(), code)
 		if err != nil {
-			utils.Logger.Error("GoogleCallback: Token exchange failed", zap.Any("request_id", requestID), zap.Error(err), zap.String("code", code))
+			utils.Logger.Error("GoogleCallback: postmessage exchange also failed", zap.Any("request_id", requestID), zap.Error(err))
 			c.JSON(http.StatusBadRequest, gin.H{"error": "Failed to exchange token: " + err.Error()})
 			return
 		}
+		utils.Logger.Info("GoogleCallback: postmessage exchange succeeded", zap.Any("request_id", requestID))
 	}
 
 	resp, err := http.Get("https://www.googleapis.com/oauth2/v2/userinfo?access_token=" + token.AccessToken)
