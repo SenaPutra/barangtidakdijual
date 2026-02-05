@@ -25,7 +25,7 @@ const AuthModal = ({ onClose }) => {
         onClose();
       } catch (err) {
         console.error('Login failed', err);
-        setError('Google Login failed');
+        setError(err.response?.data?.error || 'Google Login failed');
       } finally {
         setLoading(false);
       }
@@ -53,27 +53,27 @@ const AuthModal = ({ onClose }) => {
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-      <div className="bg-white dark:bg-gray-900 w-full max-w-md rounded-3xl p-8 relative shadow-2xl">
+      <div className="bg-white dark:bg-gray-900 w-full max-w-md rounded-3xl p-8 relative shadow-2xl border border-gray-100 dark:border-gray-800">
         <button onClick={onClose} className="absolute top-4 right-4 p-2 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full transition-colors">
-          <X className="w-6 h-6 dark:text-white" />
+          <X className="w-6 h-6 text-gray-700 dark:text-white" />
         </button>
 
         <div className="text-center mb-8">
           <h2 className="text-3xl font-black text-red-600 mb-2">BTD</h2>
-          <p className="font-bold text-xl dark:text-white">{isLogin ? t('auth.login') : t('auth.register')}</p>
+          <p className="font-bold text-xl text-gray-900 dark:text-white">{isLogin ? t('auth.login') : t('auth.register')}</p>
         </div>
 
-        {error && <div className="bg-red-100 text-red-600 p-3 rounded-xl mb-4 text-sm font-semibold">{error}</div>}
+        {error && <div className="bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 p-3 rounded-xl mb-4 text-sm font-semibold border border-red-100 dark:border-red-900/30">{error}</div>}
 
         <form onSubmit={handleSubmit} className="space-y-4">
           {!isLogin && (
             <div>
-              <label className="block text-sm font-bold mb-1 ml-1 dark:text-gray-200">{t('auth.name')}</label>
+              <label className="block text-sm font-bold mb-1 ml-1 text-gray-700 dark:text-gray-300">{t('auth.name')}</label>
               <input
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="w-full px-4 py-3 bg-gray-100 dark:bg-gray-800 rounded-2xl focus:ring-2 focus:ring-red-500 outline-none dark:text-white"
+                className="w-full px-4 py-3 bg-gray-100 dark:bg-gray-800 rounded-2xl focus:ring-2 focus:ring-red-500 outline-none text-gray-900 dark:text-white border border-transparent dark:border-gray-700"
                 placeholder="Jules Verne"
                 required
                 disabled={loading}
@@ -81,24 +81,24 @@ const AuthModal = ({ onClose }) => {
             </div>
           )}
           <div>
-            <label className="block text-sm font-bold mb-1 ml-1 dark:text-gray-200">{t('auth.email')}</label>
+            <label className="block text-sm font-bold mb-1 ml-1 text-gray-700 dark:text-gray-300">{t('auth.email')}</label>
             <input
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-4 py-3 bg-gray-100 dark:bg-gray-800 rounded-2xl focus:ring-2 focus:ring-red-500 outline-none dark:text-white"
+              className="w-full px-4 py-3 bg-gray-100 dark:bg-gray-800 rounded-2xl focus:ring-2 focus:ring-red-500 outline-none text-gray-900 dark:text-white border border-transparent dark:border-gray-700"
               placeholder="user@example.com"
               required
               disabled={loading}
             />
           </div>
           <div>
-            <label className="block text-sm font-bold mb-1 ml-1 dark:text-gray-200">{t('auth.password')}</label>
+            <label className="block text-sm font-bold mb-1 ml-1 text-gray-700 dark:text-gray-300">{t('auth.password')}</label>
             <input
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-4 py-3 bg-gray-100 dark:bg-gray-800 rounded-2xl focus:ring-2 focus:ring-red-500 outline-none dark:text-white"
+              className="w-full px-4 py-3 bg-gray-100 dark:bg-gray-800 rounded-2xl focus:ring-2 focus:ring-red-500 outline-none text-gray-900 dark:text-white border border-transparent dark:border-gray-700"
               placeholder="••••••••"
               required
               disabled={loading}
@@ -108,7 +108,7 @@ const AuthModal = ({ onClose }) => {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-red-600 text-white py-3 rounded-full font-bold text-lg hover:bg-red-700 transition-colors disabled:opacity-50 mt-4 flex items-center justify-center gap-3"
+            className="w-full bg-red-600 text-white py-3 rounded-full font-bold text-lg hover:bg-red-700 transition-all active:scale-[0.98] disabled:opacity-50 mt-4 flex items-center justify-center gap-3 shadow-lg shadow-red-200 dark:shadow-none"
           >
             {loading && <LoadingSpinner size="sm" color="white" />}
             {isLogin ? t('auth.login') : t('auth.register')}
@@ -116,15 +116,15 @@ const AuthModal = ({ onClose }) => {
         </form>
 
         <div className="flex items-center my-6">
-          <div className="flex-1 border-t border-gray-200 dark:border-gray-700"></div>
-          <span className="px-4 text-xs font-bold text-gray-400 dark:text-gray-500">{t('auth.or')}</span>
-          <div className="flex-1 border-t border-gray-200 dark:border-gray-700"></div>
+          <div className="flex-1 border-t border-gray-100 dark:border-gray-800"></div>
+          <span className="px-4 text-xs font-bold text-gray-400 dark:text-gray-600 uppercase tracking-widest">{t('auth.or')}</span>
+          <div className="flex-1 border-t border-gray-100 dark:border-gray-800"></div>
         </div>
 
         <button
           onClick={() => googleLogin()}
           disabled={loading}
-          className="w-full border-2 border-gray-200 dark:border-gray-700 py-3 rounded-full font-bold flex items-center justify-center gap-2 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors dark:text-white disabled:opacity-50"
+          className="w-full border-2 border-gray-200 dark:border-gray-700 py-3 rounded-full font-bold flex items-center justify-center gap-2 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors text-gray-700 dark:text-gray-300 disabled:opacity-50"
         >
           {loading ? (
             <LoadingSpinner size="sm" />
