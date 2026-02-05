@@ -39,12 +39,18 @@ func LoadConfig() *Config {
 			dbHost, dbUser, dbPass, dbName, dbPort)
 	}
 
+	// Support both GOOGLE_REDIRECT and GOOGLE_REDIRECT_URL
+	googleRedirect := getEnv("GOOGLE_REDIRECT", "")
+	if googleRedirect == "" {
+		googleRedirect = getEnv("GOOGLE_REDIRECT_URL", "http://localhost:8080/auth/callback")
+	}
+
 	return &Config{
 		Port:           getEnv("PORT", "8080"),
 		DatabaseURL:    dbURL,
 		GoogleClientID: getEnv("GOOGLE_CLIENT_ID", ""),
 		GoogleSecret:   getEnv("GOOGLE_CLIENT_SECRET", ""),
-		GoogleRedirect: getEnv("GOOGLE_REDIRECT_URL", "http://localhost:8080/auth/callback"),
+		GoogleRedirect: googleRedirect,
 		JWTSecret:      getEnv("JWT_SECRET", "secret"),
 		UploadsDir:     getEnv("UPLOADS_DIR", "uploads"),
 		BaseURL:        getEnv("BASE_URL", "http://localhost:8080"),

@@ -15,7 +15,7 @@ Sebuah platform bergaya Pinterest untuk membagikan barang-barang berharga yang t
 ### Frontend (React + Vite)
 - **Pinterest Layout**: Masonry grid responsif.
 - **UI/UX**: Tailwind CSS v4 & Framer Motion.
-- **Dark Mode**: Support tema Gelap & Terang.
+- **Dark Mode**: Support tema Gelap & Terang (Sangat kontras).
 - **Loading State**: Spinning loaders untuk visual feedback.
 - **Interaksi**: Like & Comment (Login required trigger).
 
@@ -42,15 +42,6 @@ curl -X POST http://localhost:8080/auth/login \
 curl -X GET http://localhost:8080/posts
 ```
 
-### 4. Create Post (Need Token)
-```bash
-curl -X POST http://localhost:8080/posts \
-  -H "Authorization: Bearer YOUR_TOKEN_HERE" \
-  -F "title=Barang Antik" \
-  -F "description=Koleksi pribadi tidak dijual" \
-  -F "image=@/path/to/your/image.jpg"
-```
-
 ---
 
 ## 🔐 Konfigurasi Google Cloud Console
@@ -62,6 +53,7 @@ curl -X POST http://localhost:8080/posts \
    - `http://localhost:8080/auth/callback`
    - `https://barangtidakdijual-backend-v2.onrender.com/auth/callback`
    - **PENTING**: Jika menggunakan plugin React OAuth, tambahkan juga `postmessage` di whitelist jika diminta.
+   - **WARNING**: Redirect URI di Google Console harus **SAMA PERSIS** dengan yang ada di Environment Variable (Check protocol `http` vs `https`).
 
 ---
 
@@ -73,17 +65,9 @@ Project ini menggunakan **Local Storage**. Agar file tidak hilang saat deploy ul
    - Name: `uploads-disk`
    - Mount Path: `/uploads`
 2. **Environment Variables**:
-   - `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT`
+   - `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT` (atau `GOOGLE_REDIRECT_URL`)
    - `BASE_URL`: URL backend Anda (e.g., `https://barangtidakdijual-backend-v2.onrender.com`)
    - `JWT_SECRET`: String random untuk security.
    - `ALLOWED_ORIGINS`: Origins yang diizinkan (CORS).
-
----
-
-## 🛠 Pengembangan Lokal
-
-1. Run Database: `docker-compose up -d`
-2. Run Backend: `cd backend && go run main.go`
-3. Run Frontend: `cd frontend && npm run dev`
 
 Dibuat dengan ❤️ oleh Jules.
