@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"os"
 
 	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
@@ -18,9 +19,16 @@ func main() {
 	defer utils.Logger.Sync()
 
 	config.InitDB(cfg)
-	utils.InitMinio(cfg)
 	utils.InitJWT(cfg)
 	controllers.InitAuth(cfg)
+
+	// Ensure uploads directory exists
+	if _, err := os.Stat(cfg.UploadsDir); os.IsNotExist(err) {
+		err := os.MkdirAll(cfg.UploadsDir, 0755)
+		if err != nil {
+			fmt.Printf("Failed to create uploads directory: %v\n", err)
+		}
+	}
 
 	r := gin.New()
 
@@ -40,6 +48,9 @@ func main() {
 
 	// Structured Logger with Request ID
 	r.Use(middleware.LoggerMiddleware())
+
+	// Serve static files from uploads directory
+	r.Static("/"+cfg.UploadsDir, "./"+cfg.UploadsDir)
 
 	routes.SetupRoutes(r)
 
