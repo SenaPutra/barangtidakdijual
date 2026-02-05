@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { X, Upload } from 'lucide-react';
+import { X, Upload, CheckCircle2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import api from '../api/axios';
 import LoadingSpinner from './LoadingSpinner';
+import { motion, AnimatePresence } from 'framer-motion';
 
 const CreatePostModal = ({ onClose, onSuccess }) => {
   const { t } = useTranslation();
@@ -42,73 +43,102 @@ const CreatePostModal = ({ onClose, onSuccess }) => {
   };
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-      <div className="bg-white dark:bg-gray-900 w-full max-w-4xl h-auto rounded-3xl p-8 relative overflow-hidden">
-        <button onClick={onClose} className="absolute top-4 right-4 p-2 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full transition-colors">
-          <X className="w-6 h-6 dark:text-white" />
+    <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-950/40 backdrop-blur-md">
+      <motion.div
+        initial={{ opacity: 0, scale: 0.95, y: 30 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        className="bg-white dark:bg-slate-900 w-full max-w-5xl h-auto rounded-[3rem] p-10 relative overflow-hidden shadow-2xl border border-white/20 dark:border-slate-800"
+      >
+        <button onClick={onClose} className="absolute top-8 right-8 p-2 text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full transition-all">
+          <X className="w-6 h-6" />
         </button>
 
-        <h2 className="text-2xl font-bold dark:text-white mb-8">{t('header.create')}</h2>
+        <div className="mb-10">
+          <h2 className="text-4xl font-black text-slate-900 dark:text-white tracking-tighter">{t('header.create')}</h2>
+          <p className="text-slate-500 font-bold uppercase tracking-widest text-xs mt-2">Share your masterpiece with the world</p>
+        </div>
 
-        <form onSubmit={handleSubmit} className="flex flex-col md:flex-row gap-8">
-          <div className="w-full md:w-1/2">
-            <label className="flex flex-col items-center justify-center w-full h-80 border-2 border-dashed border-gray-300 dark:border-gray-700 rounded-2xl cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800 overflow-hidden relative">
+        <form onSubmit={handleSubmit} className="flex flex-col lg:flex-row gap-12">
+          <div className="w-full lg:w-1/2">
+            <label className="group flex flex-col items-center justify-center w-full aspect-square lg:h-[450px] border-4 border-dashed border-slate-100 dark:border-slate-800 rounded-[2.5rem] cursor-pointer hover:border-orange-500/50 hover:bg-orange-50/30 dark:hover:bg-orange-950/10 transition-all overflow-hidden relative">
               {preview ? (
-                <img src={preview} alt="Preview" className="w-full h-full object-cover" />
+                <div className="relative w-full h-full">
+                  <img src={preview} alt="Preview" className="w-full h-full object-cover" />
+                  <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                    <p className="bg-white px-4 py-2 rounded-full text-xs font-black uppercase tracking-widest shadow-xl">Change Image</p>
+                  </div>
+                </div>
               ) : (
-                <div className="flex flex-col items-center">
-                  <Upload className="w-12 h-12 text-gray-400 mb-2" />
-                  <p className="text-gray-500 dark:text-gray-400 font-semibold">{t('post.upload')}</p>
+                <div className="flex flex-col items-center p-10 text-center">
+                  <div className="w-20 h-20 bg-slate-50 dark:bg-slate-800 rounded-3xl flex items-center justify-center mb-6 group-hover:scale-110 group-hover:bg-white transition-all shadow-sm">
+                    <Upload className="w-8 h-8 text-slate-400 group-hover:text-orange-500 transition-colors" />
+                  </div>
+                  <p className="text-slate-500 dark:text-slate-400 font-black uppercase tracking-[0.2em] text-xs leading-relaxed">
+                    {t('post.upload')}
+                  </p>
+                  <p className="text-[10px] text-slate-400 mt-2 font-bold uppercase">Drag and drop or click to browse</p>
                 </div>
               )}
               {loading && (
-                <div className="absolute inset-0 flex items-center justify-center bg-gray-100/50 dark:bg-gray-800/50">
-                  <LoadingSpinner />
+                <div className="absolute inset-0 flex items-center justify-center bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm z-10">
+                  <div className="flex flex-col items-center">
+                    <LoadingSpinner size="lg" />
+                    <p className="mt-4 text-xs font-black uppercase tracking-widest text-slate-500">Uploading...</p>
+                  </div>
                 </div>
               )}
               <input type="file" className="hidden" accept="image/*" onChange={handleImageChange} disabled={loading} />
             </label>
           </div>
 
-          <div className="w-full md:w-1/2 flex flex-col gap-4">
-            <input
-              type="text"
-              placeholder={t('post.title')}
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              className="w-full px-4 py-3 bg-gray-50 dark:bg-gray-800 border-b-2 border-gray-200 dark:border-gray-700 focus:border-red-500 outline-none font-bold text-xl dark:text-white"
-              disabled={loading}
-            />
-            <textarea
-              placeholder={t('post.description')}
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              rows="5"
-              className="w-full px-4 py-3 bg-gray-50 dark:bg-gray-800 border-b-2 border-gray-200 dark:border-gray-700 focus:border-red-500 outline-none resize-none dark:text-white"
-              disabled={loading}
-            />
-            <div className="flex-1" />
-            <div className="flex justify-end gap-3">
+          <div className="w-full lg:w-1/2 flex flex-col gap-6">
+            <div className="space-y-2">
+              <label className="block text-[10px] font-black uppercase tracking-[0.3em] ml-1 text-slate-400">{t('post.title')}</label>
+              <input
+                type="text"
+                placeholder="Give it a name"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                className="w-full px-0 py-3 bg-transparent border-b-2 border-slate-100 dark:border-slate-800 focus:border-orange-500 outline-none font-black text-3xl text-slate-900 dark:text-white transition-all placeholder:text-slate-200 dark:placeholder:text-slate-700"
+                disabled={loading}
+              />
+            </div>
+
+            <div className="space-y-2 flex-1">
+              <label className="block text-[10px] font-black uppercase tracking-[0.3em] ml-1 text-slate-400">{t('post.description')}</label>
+              <textarea
+                placeholder="Tell the story behind this item..."
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                rows="6"
+                className="w-full px-6 py-5 bg-slate-50 dark:bg-slate-800/50 rounded-3xl focus:ring-2 focus:ring-orange-500/50 outline-none resize-none text-slate-700 dark:text-slate-200 font-medium transition-all"
+                disabled={loading}
+              />
+            </div>
+
+            <div className="flex justify-end items-center gap-6 mt-4">
               <button
                 type="button"
                 onClick={onClose}
-                className="px-6 py-2 rounded-full font-bold hover:bg-gray-100 dark:hover:bg-gray-800 dark:text-white"
+                className="text-slate-400 hover:text-slate-900 dark:hover:text-white font-black uppercase tracking-widest text-xs transition-colors"
                 disabled={loading}
               >
                 {t('post.cancel')}
               </button>
-              <button
+              <motion.button
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
                 type="submit"
                 disabled={loading}
-                className="px-8 py-2 bg-red-600 text-white rounded-full font-bold hover:bg-red-700 disabled:opacity-50 flex items-center justify-center gap-2"
+                className="px-10 py-4 accent-gradient text-white rounded-2xl font-black uppercase tracking-[0.2em] text-xs hover:brightness-110 disabled:opacity-50 flex items-center justify-center gap-3 shadow-xl shadow-orange-500/20"
               >
                 {loading && <LoadingSpinner size="sm" color="white" />}
                 {t('post.submit')}
-              </button>
+              </motion.button>
             </div>
           </div>
         </form>
-      </div>
+      </motion.div>
     </div>
   );
 };

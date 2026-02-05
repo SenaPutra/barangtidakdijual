@@ -4,11 +4,11 @@ import { motion } from 'framer-motion';
 import { useAuth } from '../context/AuthContext';
 import api from '../api/axios';
 
-const PostCard = ({ post, onClick, onOpenAuthModal, onUpdate }) => {
+const PostCard = ({ post, onClick, onOpenAuthModal, onUpdate, index }) => {
   const { user } = useAuth();
 
   const handleLike = async (e) => {
-    e.stopPropagation(); // Don't trigger card click
+    e.stopPropagation();
     if (!user) {
       onOpenAuthModal();
       return;
@@ -30,35 +30,46 @@ const PostCard = ({ post, onClick, onOpenAuthModal, onUpdate }) => {
 
   return (
     <motion.div
-      layout
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 0, y: 30 }}
       animate={{ opacity: 1, y: 0 }}
-      className="relative group cursor-pointer mb-4 break-inside-avoid overflow-hidden rounded-2xl bg-gray-100 dark:bg-gray-800"
+      transition={{ duration: 0.5, delay: index * 0.05 }}
+      className="relative group cursor-zoom-in mb-6 break-inside-avoid overflow-hidden rounded-3xl bg-slate-100 dark:bg-slate-800 shadow-sm hover:shadow-2xl transition-all duration-500"
       onClick={() => onClick(post)}
     >
-      <img
+      {/* Image with subtle zoom on hover */}
+      <motion.img
+        whileHover={{ scale: 1.08 }}
+        transition={{ duration: 0.6, ease: [0.33, 1, 0.68, 1] }}
         src={post.image_url}
         alt={post.title}
-        className="w-full h-auto object-cover rounded-2xl group-hover:brightness-75 transition-all duration-300"
+        className="w-full h-auto object-cover rounded-3xl transition-all"
       />
-      <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col justify-between p-4 text-white">
+
+      {/* Overlay - appears on hover */}
+      <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-all duration-300 flex flex-col justify-between p-5">
         <div className="flex justify-end">
-          <button
+          <motion.button
+            whileHover={{ scale: 1.15 }}
+            whileTap={{ scale: 0.9 }}
             onClick={handleLike}
-            className={`${isLiked ? 'bg-red-600' : 'bg-black/40 backdrop-blur-md'} p-2 rounded-full hover:scale-110 transition-all`}
+            className={`${
+              isLiked ? 'bg-red-500' : 'bg-white/20 backdrop-blur-md'
+            } p-3 rounded-full transition-all shadow-xl border border-white/10`}
           >
-            <Heart className={`w-5 h-5 ${isLiked ? 'fill-current' : ''}`} />
-          </button>
+            <Heart className={`w-5 h-5 text-white ${isLiked ? 'fill-current' : ''}`} />
+          </motion.button>
         </div>
-        <div>
-          <h3 className="font-bold text-sm truncate drop-shadow-md">{post.title}</h3>
-          <div className="flex items-center gap-2 mt-2 drop-shadow-md">
-            <img src={post.user?.picture} alt="" className="w-6 h-6 rounded-full border border-white/20" />
-            <span className="text-xs font-semibold">{post.user?.name}</span>
+
+        <div className="transform translate-y-4 group-hover:translate-y-0 transition-transform duration-300">
+          <h3 className="font-bold text-white text-base truncate mb-2">{post.title}</h3>
+          <div className="flex items-center gap-2">
+            <img src={post.user?.picture} alt="" className="w-7 h-7 rounded-lg border-2 border-white/20 object-cover" />
+            <span className="text-xs font-bold text-white/90 truncate uppercase tracking-tighter">{post.user?.name}</span>
           </div>
         </div>
       </div>
     </motion.div>
   );
 };
+
 export default PostCard;
