@@ -9,14 +9,14 @@ Sebuah platform bergaya Pinterest untuk membagikan barang-barang berharga yang t
 - **Database**: PostgreSQL dengan GORM.
 - **Logging**: Zap Logger (Format JSON) dengan Request ID Tracing.
 - **Authentication**: Google OAuth 2.0 (Auth Code Flow) & Email/Password.
-- **Storage**: Integrasi MinIO dengan Public Read Policy.
+- **Storage**: Local Storage (Served statically via `/uploads`).
 - **Diagnostics**: `/health` endpoint dan Request ID di setiap log.
 
 ### Frontend (React + Vite)
 - **Pinterest Layout**: Masonry grid responsif.
 - **UI/UX**: Tailwind CSS v4 & Framer Motion.
 - **Dark Mode**: Support tema Gelap & Terang.
-- **Shimmer Loading**: Visual feedback saat proses loading API.
+- **Loading State**: Spinning loaders untuk visual feedback.
 - **Interaksi**: Like & Comment (Login required trigger).
 
 ---
@@ -65,32 +65,25 @@ curl -X POST http://localhost:8080/posts \
 
 ---
 
-## 📦 Troubleshooting & Tips
+## 🚀 Deployment (Render)
 
-### 1. MinIO I/O Timeout
-Jika muncul error `dial tcp ... i/o timeout`, pastikan:
-- Server MinIO Anda dapat diakses dari internet (Check Firewall/Security Group).
-- Jika dideploy di Render, Render harus bisa melakukan outbound request ke IP/Domain MinIO tersebut.
-- `MINIO_USE_SSL` diset ke `true` jika menggunakan HTTPS (Port 443).
+Project ini menggunakan **Local Storage**. Agar file tidak hilang saat deploy ulang:
 
-### 2. Feed Kosong
-Jika halaman depan kosong, cek:
-- Apakah database sudah ada isinya? (Gunakan CURL Create Post di atas).
-- Cek log backend untuk melihat apakah ada error saat `GetPosts`.
-
-### 3. Google Login Error
-- Cek `VITE_GOOGLE_CLIENT_ID` di frontend sudah sama dengan `GOOGLE_CLIENT_ID` di backend.
-- Pastikan `GOOGLE_REDIRECT` di backend mengarah ke URL callback yang benar.
+1. **Persistent Disk**: Di Dashboard Render, tambahkan **Disk** ke service backend.
+   - Name: `uploads-disk`
+   - Mount Path: `/uploads`
+2. **Environment Variables**:
+   - `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT`
+   - `BASE_URL`: URL backend Anda (e.g., `https://barangtidakdijual-backend-v2.onrender.com`)
+   - `JWT_SECRET`: String random untuk security.
+   - `ALLOWED_ORIGINS`: Origins yang diizinkan (CORS).
 
 ---
 
-## 🚀 Deployment (Render)
+## 🛠 Pengembangan Lokal
 
-1. Gunakan file `render.yaml` (Blueprint).
-2. Isi Environment Variables:
-   - `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT`
-   - `MINIO_ENDPOINT`, `MINIO_ACCESS_KEY`, `MINIO_SECRET_KEY`, `MINIO_BUCKET`, `MINIO_PUBLIC_URL`
-   - `JWT_SECRET` (Random string)
-   - `ALLOWED_ORIGINS` (Contoh: `https://your-frontend.onrender.com,http://localhost:5173`)
+1. Run Database: `docker-compose up -d`
+2. Run Backend: `cd backend && go run main.go`
+3. Run Frontend: `cd frontend && npm run dev`
 
 Dibuat dengan ❤️ oleh Jules.

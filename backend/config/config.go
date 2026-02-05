@@ -18,12 +18,8 @@ type Config struct {
 	GoogleSecret   string
 	GoogleRedirect string
 	JWTSecret      string
-	MinioEndpoint  string
-	MinioAccessKey string
-	MinioSecretKey string
-	MinioUseSSL    string
-	MinioBucket    string
-	MinioPublicURL string
+	UploadsDir     string
+	BaseURL        string
 }
 
 var DB *gorm.DB
@@ -47,15 +43,11 @@ func LoadConfig() *Config {
 		Port:           getEnv("PORT", "8080"),
 		DatabaseURL:    dbURL,
 		GoogleClientID: getEnv("GOOGLE_CLIENT_ID", ""),
-		GoogleSecret:   getEnv("GOOGLE_CLIENT_SECRET", ""), // Fixed to match render.yaml and standard
+		GoogleSecret:   getEnv("GOOGLE_CLIENT_SECRET", ""),
 		GoogleRedirect: getEnv("GOOGLE_REDIRECT", "http://localhost:8080/auth/callback"),
 		JWTSecret:      getEnv("JWT_SECRET", "secret"),
-		MinioEndpoint:  getEnv("MINIO_ENDPOINT", "localhost:9000"),
-		MinioAccessKey: getEnv("MINIO_ACCESS_KEY", "minioadmin"),
-		MinioSecretKey: getEnv("MINIO_SECRET_KEY", "minioadmin"),
-		MinioUseSSL:    getEnv("MINIO_USE_SSL", "false"),
-		MinioBucket:    getEnv("MINIO_BUCKET", "barangtidakdijual"),
-		MinioPublicURL: getEnv("MINIO_PUBLIC_URL", ""),
+		UploadsDir:     getEnv("UPLOADS_DIR", "uploads"),
+		BaseURL:        getEnv("BASE_URL", "http://localhost:8080"),
 	}
 }
 

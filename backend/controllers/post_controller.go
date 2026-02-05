@@ -1,19 +1,16 @@
 package controllers
 
 import (
-	"context"
 	"fmt"
 	"net/http"
 	"path/filepath"
 	"strings"
-	"time"
 
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
 	"github.com/jules/barangtidakdijual/config"
 	"github.com/jules/barangtidakdijual/models"
 	"github.com/jules/barangtidakdijual/utils"
-	"github.com/minio/minio-go/v7"
 	"go.uber.org/zap"
 )
 
@@ -28,45 +25,24 @@ func CreatePost(c *gin.Context) {
 		return
 	}
 
-	fileName := fmt.Sprintf("%s%s", uuid.New().String(), filepath.Ext(file.Filename))
-	src, err := file.Open()
-	if err != nil {
-		utils.Logger.Error("CreatePost: Failed to open file", zap.Any("request_id", requestID), zap.Error(err))
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to process image"})
-		return
-	}
-	defer src.Close()
-
 	cfg := config.LoadConfig()
+	fileName := fmt.Sprintf("%s%s", uuid.New().String(), filepath.Ext(file.Filename))
+	filePath := filepath.Join(cfg.UploadsDir, fileName)
 
-	// Use a generous context timeout for the upload (5 minutes)
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
-	defer cancel()
-
-	_, err = utils.MinioClient.PutObject(ctx, cfg.MinioBucket, fileName, src, file.Size, minio.PutObjectOptions{
-		ContentType: file.Header.Get("Content-Type"),
-	})
-
-	if err != nil {
-		utils.Logger.Error("CreatePost: MinIO upload failed",
+	// Save the file to the local uploads directory
+	if err := c.SaveUploadedFile(file, filePath); err != nil {
+		utils.Logger.Error("CreatePost: Local save failed",
 			zap.Any("request_id", requestID),
 			zap.Error(err),
-			zap.String("bucket", cfg.MinioBucket),
-			zap.String("endpoint", cfg.MinioEndpoint),
+			zap.String("file_path", filePath),
 		)
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to upload image. Technical error: " + err.Error()})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to save image. Technical error: " + err.Error()})
 		return
 	}
 
-	publicURL := cfg.MinioPublicURL
-	if publicURL == "" {
-		protocol := "http"
-		if strings.ToLower(cfg.MinioUseSSL) == "true" {
-			protocol = "https"
-		}
-		publicURL = fmt.Sprintf("%s://%s/%s", protocol, cfg.MinioEndpoint, cfg.MinioBucket)
-	}
-	imageURL := fmt.Sprintf("%s/%s", strings.TrimSuffix(publicURL, "/"), fileName)
+	// Construct image URL
+	baseURL := strings.TrimSuffix(cfg.BaseURL, "/")
+	imageURL := fmt.Sprintf("%s/%s/%s", baseURL, cfg.UploadsDir, fileName)
 
 	post := models.Post{
 		Title:       c.PostForm("title"),

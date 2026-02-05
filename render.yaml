@@ -13,24 +13,20 @@ services:
           property: connectionString
       - key: ALLOWED_ORIGINS
         value: https://barangtidakdijual-frontend-v2.onrender.com,http://localhost:5173
-      - key: MINIO_ENDPOINT
-        sync: false
-      - key: MINIO_ACCESS_KEY
-        sync: false
-      - key: MINIO_SECRET_KEY
-        sync: false
-      - key: MINIO_USE_SSL
-        value: "true"
-      - key: MINIO_BUCKET
-        sync: false
-      - key: MINIO_PUBLIC_URL
-        sync: false
+      - key: BASE_URL
+        value: https://barangtidakdijual-backend-v2.onrender.com
       - key: GOOGLE_CLIENT_ID
         sync: false
       - key: GOOGLE_CLIENT_SECRET
         sync: false
       - key: GOOGLE_REDIRECT
         value: https://barangtidakdijual-backend-v2.onrender.com/auth/callback
+      - key: JWT_SECRET
+        sync: false
+    disk:
+      name: uploads-disk
+      mountPath: /uploads
+      sizeGB: 1
 
   - type: web
     name: barangtidakdijual-frontend-v2
