@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { X, Upload } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import api from '../api/axios';
+import LoadingSpinner from './LoadingSpinner';
 
 const CreatePostModal = ({ onClose, onSuccess }) => {
   const { t } = useTranslation();
@@ -43,9 +44,7 @@ const CreatePostModal = ({ onClose, onSuccess }) => {
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
       <div className="bg-white dark:bg-gray-900 w-full max-w-4xl h-auto rounded-3xl p-8 relative overflow-hidden">
-        {loading && <div className="absolute top-0 left-0 w-full h-1 bg-gray-100 dark:bg-gray-800 overflow-hidden"><div className="w-full h-full shimmer-overlay" /></div>}
-
-        <button onClick={onClose} className="absolute top-4 right-4 p-2 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full">
+        <button onClick={onClose} className="absolute top-4 right-4 p-2 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full transition-colors">
           <X className="w-6 h-6 dark:text-white" />
         </button>
 
@@ -53,13 +52,18 @@ const CreatePostModal = ({ onClose, onSuccess }) => {
 
         <form onSubmit={handleSubmit} className="flex flex-col md:flex-row gap-8">
           <div className="w-full md:w-1/2">
-            <label className="flex flex-col items-center justify-center w-full h-80 border-2 border-dashed border-gray-300 dark:border-gray-700 rounded-2xl cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800 overflow-hidden">
+            <label className="flex flex-col items-center justify-center w-full h-80 border-2 border-dashed border-gray-300 dark:border-gray-700 rounded-2xl cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800 overflow-hidden relative">
               {preview ? (
                 <img src={preview} alt="Preview" className="w-full h-full object-cover" />
               ) : (
                 <div className="flex flex-col items-center">
                   <Upload className="w-12 h-12 text-gray-400 mb-2" />
                   <p className="text-gray-500 dark:text-gray-400 font-semibold">{t('post.upload')}</p>
+                </div>
+              )}
+              {loading && (
+                <div className="absolute inset-0 flex items-center justify-center bg-gray-100/50 dark:bg-gray-800/50">
+                  <LoadingSpinner />
                 </div>
               )}
               <input type="file" className="hidden" accept="image/*" onChange={handleImageChange} disabled={loading} />
@@ -96,9 +100,9 @@ const CreatePostModal = ({ onClose, onSuccess }) => {
               <button
                 type="submit"
                 disabled={loading}
-                className="px-8 py-2 bg-red-600 text-white rounded-full font-bold hover:bg-red-700 disabled:opacity-50 relative overflow-hidden"
+                className="px-8 py-2 bg-red-600 text-white rounded-full font-bold hover:bg-red-700 disabled:opacity-50 flex items-center justify-center gap-2"
               >
-                {loading && <div className="absolute inset-0 shimmer-overlay opacity-30" />}
+                {loading && <LoadingSpinner size="sm" color="white" />}
                 {t('post.submit')}
               </button>
             </div>
