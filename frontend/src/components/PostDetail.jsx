@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { X, Heart, MessageCircle, Send, Trash2 } from 'lucide-react';
+import { X, Heart, MessageCircle, Send, Trash2, Calendar, Share2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import api from '../api/axios';
 import LoadingSpinner from './LoadingSpinner';
+import { motion, AnimatePresence } from 'framer-motion';
 
 const PostDetail = ({ post: initialPost, onClose, onUpdate, onOpenAuthModal }) => {
   const { t } = useTranslation();
@@ -87,130 +88,158 @@ const PostDetail = ({ post: initialPost, onClose, onUpdate, onOpenAuthModal }) =
   const isOwner = user && post.user_id === user.id;
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-      <div className="bg-white dark:bg-gray-900 w-full max-w-5xl h-[90vh] rounded-3xl overflow-hidden flex flex-col md:flex-row relative shadow-2xl border border-gray-100 dark:border-gray-800">
-        <button onClick={onClose} className="absolute top-4 right-4 z-10 p-2 bg-white/80 dark:bg-gray-800/80 rounded-full hover:bg-white dark:hover:bg-gray-700 transition-colors shadow-sm">
-          <X className="w-6 h-6 text-gray-700 dark:text-white" />
+    <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xl">
+      <motion.div
+        initial={{ opacity: 0, scale: 0.9, y: 40 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        className="bg-white dark:bg-slate-900 w-full max-w-6xl h-[90vh] rounded-[3rem] overflow-hidden flex flex-col lg:flex-row relative shadow-2xl border border-white/10"
+      >
+        <button onClick={onClose} className="absolute top-6 right-6 z-20 p-2.5 bg-white/80 dark:bg-slate-800/80 rounded-full hover:bg-white dark:hover:bg-gray-700 transition-all shadow-xl group">
+          <X className="w-5 h-5 text-slate-700 dark:text-white group-hover:scale-110 transition-transform" />
         </button>
 
-        <div className="w-full md:w-1/2 h-full bg-gray-50 dark:bg-gray-950 flex items-center justify-center relative">
-          <img src={post.image_url} alt={post.title} className="max-w-full max-h-full object-contain" />
+        {/* Left Side: Image */}
+        <div className="w-full lg:w-[60%] h-full bg-slate-50 dark:bg-slate-950 flex items-center justify-center relative overflow-hidden group/img">
+          <img src={post.image_url} alt={post.title} className="max-w-full max-h-full object-contain z-10 p-4 transition-transform duration-700 group-hover/img:scale-105" />
+          <div className="absolute inset-0 bg-gradient-to-tr from-orange-500/5 to-transparent opacity-50" />
           {loading && (
-            <div className="absolute inset-0 flex items-center justify-center bg-gray-100/50 dark:bg-gray-900/50 backdrop-blur-sm">
-              <LoadingSpinner />
+            <div className="absolute inset-0 flex items-center justify-center bg-slate-100/50 dark:bg-slate-900/50 backdrop-blur-sm z-20">
+              <LoadingSpinner size="lg" />
             </div>
           )}
         </div>
 
-        <div className="w-full md:w-1/2 h-full flex flex-col p-6 overflow-y-auto bg-white dark:bg-gray-900">
-          <div className="flex items-center justify-between mb-6">
-            <div className="flex items-center gap-3">
-              <img src={post.user?.picture} alt="" className="w-10 h-10 rounded-full border border-gray-200 dark:border-gray-700" />
-              <span className="font-bold text-gray-900 dark:text-white">{post.user?.name}</span>
+        {/* Right Side: Details */}
+        <div className="w-full lg:w-[40%] h-full flex flex-col bg-white dark:bg-slate-900 border-l border-slate-100 dark:border-slate-800">
+          <div className="p-8 pb-4 flex items-center justify-between">
+            <div className="flex items-center gap-4">
+              <img src={post.user?.picture} alt="" className="w-12 h-12 rounded-2xl border-2 border-slate-100 dark:border-slate-800 shadow-sm object-cover" />
+              <div>
+                <span className="block font-black text-slate-900 dark:text-white tracking-tight">{post.user?.name}</span>
+                <span className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest">Masterpiece Creator</span>
+              </div>
             </div>
+
             <div className="flex items-center gap-2">
               {isOwner && (
-                <button
+                <motion.button
+                  whileHover={{ scale: 1.1 }}
+                  whileTap={{ scale: 0.9 }}
                   onClick={handleDelete}
                   disabled={deleteLoading}
-                  className="p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-full transition-colors"
-                  title={t('post.delete', 'Delete Post')}
+                  className="p-3 text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30 rounded-2xl transition-all"
                 >
                   {deleteLoading ? <LoadingSpinner size="sm" /> : <Trash2 className="w-5 h-5" />}
-                </button>
+                </motion.button>
               )}
-              <button
+
+              <motion.button
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
                 onClick={handleLike}
-                className={`flex items-center gap-2 px-4 py-2 rounded-full font-bold transition-all transform active:scale-95 ${
+                className={`flex items-center gap-2 px-5 py-2.5 rounded-2xl font-black text-sm transition-all ${
                   isLiked
-                  ? 'bg-red-600 text-white hover:bg-red-700 shadow-md shadow-red-200 dark:shadow-none'
-                  : 'bg-red-50 text-red-600 hover:bg-red-100 dark:bg-red-900/20 dark:text-red-400'
+                  ? 'bg-red-500 text-white shadow-lg shadow-red-500/20'
+                  : 'bg-slate-50 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
                 }`}
               >
-                <Heart className={`w-5 h-5 ${isLiked ? 'fill-current' : ''}`} />
+                <Heart className={`w-4 h-4 ${isLiked ? 'fill-current' : ''}`} />
                 {post.likes?.length || 0}
-              </button>
+              </motion.button>
             </div>
           </div>
 
-          <h2 className="text-2xl font-bold mb-2 text-gray-900 dark:text-white">{post.title}</h2>
-          <p className="text-gray-600 dark:text-gray-300 mb-8">{post.description}</p>
+          <div className="flex-1 overflow-y-auto px-8 py-4">
+            <h2 className="text-3xl font-black text-slate-900 dark:text-white tracking-tighter mb-4 leading-tight">{post.title}</h2>
+            <p className="text-slate-500 dark:text-slate-400 font-medium leading-relaxed mb-8">{post.description}</p>
 
-          <div className="flex-1 border-t border-gray-100 dark:border-gray-800 pt-6">
-            <h3 className="font-bold mb-4 text-gray-900 dark:text-white">{t('post.comment')}</h3>
-            <div className="space-y-4">
-              {loading ? (
-                <div className="py-10 flex justify-center">
-                  <LoadingSpinner size="md" />
-                </div>
-              ) : (
-                <>
-                  {post.comments?.filter(c => !c.parent_id).map(cmt => (
-                    <div key={cmt.id} className="space-y-3">
-                      <div className="flex gap-3">
-                        <img src={cmt.user?.picture} alt="" className="w-8 h-8 rounded-full border border-gray-100 dark:border-gray-800" />
-                        <div className="flex-1">
-                          <div className="bg-gray-50 dark:bg-gray-800 p-3 rounded-2xl">
-                            <p className="text-sm font-bold mb-1 text-gray-900 dark:text-white">{cmt.user?.name}</p>
-                            <p className="text-sm text-gray-700 dark:text-gray-200">{cmt.content}</p>
+            <div className="pt-6 border-t border-slate-50 dark:border-slate-800">
+              <div className="flex items-center justify-between mb-6">
+                <h3 className="font-black uppercase tracking-widest text-[11px] text-slate-400">{t('post.comment')} ({post.comments?.length || 0})</h3>
+                <div className="h-[1px] flex-1 bg-slate-50 dark:bg-slate-800 mx-4"></div>
+              </div>
+
+              <div className="space-y-6">
+                {loading ? (
+                  <div className="py-10 flex justify-center"><LoadingSpinner size="md" /></div>
+                ) : (
+                  <>
+                    {post.comments?.filter(c => !c.parent_id).map(cmt => (
+                      <div key={cmt.id} className="space-y-4">
+                        <div className="flex gap-4 group/cmt">
+                          <img src={cmt.user?.picture} alt="" className="w-9 h-9 rounded-xl border border-slate-100 dark:border-slate-800 shadow-sm object-cover" />
+                          <div className="flex-1">
+                            <div className="bg-slate-50 dark:bg-slate-800/50 p-4 rounded-[1.5rem] rounded-tl-none border border-transparent hover:border-slate-100 dark:hover:border-slate-700 transition-all">
+                              <p className="text-xs font-black text-slate-900 dark:text-white mb-1 uppercase tracking-tight">{cmt.user?.name}</p>
+                              <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">{cmt.content}</p>
+                            </div>
+                            <button
+                              onClick={() => {
+                                if (!user) onOpenAuthModal();
+                                else setReplyTo(cmt);
+                              }}
+                              className="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-2 ml-4 hover:text-orange-500 transition-colors"
+                            >
+                              {t('post.reply')}
+                            </button>
                           </div>
-                          <button
-                            onClick={() => {
-                              if (!user) onOpenAuthModal();
-                              else setReplyTo(cmt);
-                            }}
-                            className="text-xs font-bold text-gray-500 dark:text-gray-400 mt-1 ml-2 hover:text-red-500 transition-colors"
-                          >
-                            {t('post.reply')}
-                          </button>
                         </div>
+
+                        {cmt.replies?.map(reply => (
+                          <div key={reply.id} className="flex gap-4 ml-12">
+                            <img src={reply.user?.picture} alt="" className="w-8 h-8 rounded-lg border border-slate-100 dark:border-slate-800 object-cover" />
+                            <div className="bg-slate-50/50 dark:bg-slate-800/30 p-4 rounded-[1.2rem] rounded-tl-none flex-1">
+                              <p className="text-[10px] font-black text-slate-900 dark:text-white mb-1 uppercase tracking-tight">{reply.user?.name}</p>
+                              <p className="text-sm text-slate-500 dark:text-slate-400">{reply.content}</p>
+                            </div>
+                          </div>
+                        ))}
                       </div>
-
-                      {cmt.replies?.map(reply => (
-                        <div key={reply.id} className="flex gap-3 ml-10">
-                          <img src={reply.user?.picture} alt="" className="w-6 h-6 rounded-full border border-gray-100 dark:border-gray-800" />
-                          <div className="bg-gray-50 dark:bg-gray-800 p-3 rounded-2xl flex-1">
-                            <p className="text-xs font-bold mb-1 text-gray-900 dark:text-white">{reply.user?.name}</p>
-                            <p className="text-sm text-gray-700 dark:text-gray-200">{reply.content}</p>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  ))}
-                  {(!post.comments || post.comments.length === 0) && (
-                    <p className="text-center text-gray-500 dark:text-gray-400 py-4 italic">{t('post.no_comments', 'No comments yet.')}</p>
-                  )}
-                </>
-              )}
+                    ))}
+                    {(!post.comments || post.comments.length === 0) && (
+                      <p className="text-center text-slate-300 dark:text-slate-700 py-10 text-xs font-black uppercase tracking-[0.3em]">{t('post.no_comments')}</p>
+                    )}
+                  </>
+                )}
+              </div>
             </div>
           </div>
 
-          <form onSubmit={handleComment} className="mt-6 pt-4 border-t border-gray-100 dark:border-gray-800">
-            {replyTo && (
-              <div className="text-xs text-gray-500 dark:text-gray-400 mb-2 flex items-center justify-between bg-gray-50 dark:bg-gray-800 p-2 rounded-lg">
-                <span>Replying to <span className="font-bold text-red-500">{replyTo.user?.name}</span></span>
-                <button onClick={() => setReplyTo(null)} className="text-red-500 font-bold hover:underline">Cancel</button>
+          <div className="p-8 pt-4 border-t border-slate-50 dark:border-slate-800 bg-slate-50/30 dark:bg-slate-900/30">
+            <form onSubmit={handleComment}>
+              <AnimatePresence>
+                {replyTo && (
+                  <motion.div
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: 'auto' }}
+                    exit={{ opacity: 0, height: 0 }}
+                    className="text-[10px] font-black uppercase tracking-widest text-orange-500 mb-3 flex items-center justify-between"
+                  >
+                    <span>Replying to {replyTo.user?.name}</span>
+                    <button onClick={() => setReplyTo(null)} className="hover:underline">Cancel</button>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+              <div className="flex gap-4">
+                <img src={user?.picture || 'https://www.gravatar.com/avatar/00000000000000000000000000000000?d=mp&f=y'} alt="" className="w-11 h-11 rounded-2xl shadow-sm border border-white dark:border-slate-800 object-cover" />
+                <div className="flex-1 relative group">
+                  <input
+                    type="text"
+                    value={comment}
+                    onChange={(e) => setComment(e.target.value)}
+                    onFocus={() => { if (!user) onOpenAuthModal(); }}
+                    placeholder={user ? t('post.comment') : t('post.login_to_comment')}
+                    className="w-full bg-white dark:bg-slate-800 text-slate-900 dark:text-white pl-6 pr-14 py-3.5 rounded-2xl focus:outline-none focus:ring-2 focus:ring-orange-500/50 border border-slate-100 dark:border-slate-700 shadow-sm transition-all"
+                  />
+                  <button type="submit" className="absolute right-2 top-1/2 -translate-y-1/2 p-2.5 text-orange-500 hover:scale-110 transition-transform">
+                    <Send className="w-5 h-5 fill-current" />
+                  </button>
+                </div>
               </div>
-            )}
-            <div className="flex gap-3">
-              <img src={user?.picture || 'https://www.gravatar.com/avatar/00000000000000000000000000000000?d=mp&f=y'} alt="" className="w-10 h-10 rounded-full border border-gray-200 dark:border-gray-700" />
-              <div className="flex-1 relative">
-                <input
-                  type="text"
-                  value={comment}
-                  onChange={(e) => setComment(e.target.value)}
-                  onFocus={() => { if (!user) onOpenAuthModal(); }}
-                  placeholder={user ? t('post.comment') : t('post.login_to_comment', 'Login to comment...')}
-                  className="w-full bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-white px-4 py-3 rounded-full focus:outline-none focus:ring-2 focus:ring-red-500 border border-transparent dark:border-gray-700"
-                />
-                <button type="submit" className="absolute right-2 top-1/2 -translate-y-1/2 p-2 text-red-600 hover:scale-110 transition-transform">
-                  <Send className="w-5 h-5" />
-                </button>
-              </div>
-            </div>
-          </form>
+            </form>
+          </div>
         </div>
-      </div>
+      </motion.div>
     </div>
   );
 };

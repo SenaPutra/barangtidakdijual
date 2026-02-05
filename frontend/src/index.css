@@ -1,29 +1,55 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap');
 @import "tailwindcss";
+
 @config "../tailwind.config.js";
 
+:root {
+  --font-sans: 'Outfit', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+}
+
 body {
-  @apply bg-white text-gray-900 transition-colors duration-200;
+  font-family: var(--font-sans);
+  @apply bg-[#FAFAFA] text-slate-900 transition-colors duration-300 antialiased;
 }
 
 .dark body {
-  @apply bg-gray-900 text-white;
+  @apply bg-[#0F172A] text-slate-100;
 }
 
-input, textarea, select {
-  @apply dark:text-white dark:placeholder-gray-400;
+/* Red-Orange Gradient Accent */
+.accent-gradient {
+  background: linear-gradient(135deg, #FF4D4D 0%, #F97316 100%);
+}
+
+.accent-text-gradient {
+  background: linear-gradient(135deg, #FF4D4D 0%, #F97316 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Glassmorphism helpers */
+.glass {
+  @apply bg-white/70 dark:bg-slate-900/70 backdrop-blur-xl border border-white/20 dark:border-slate-700/30;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  @apply bg-transparent;
+}
+::-webkit-scrollbar-thumb {
+  @apply bg-slate-200 dark:bg-slate-800 rounded-full hover:bg-slate-300 dark:hover:bg-slate-700 transition-colors;
 }
 
 @keyframes shimmer {
-  0% {
-    transform: translateX(-100%);
-  }
-  100% {
-    transform: translateX(100%);
-  }
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
 }
 
 .shimmer-container {
-  @apply relative overflow-hidden bg-gray-200 dark:bg-gray-800;
+  @apply relative overflow-hidden bg-slate-200 dark:bg-slate-800;
 }
 
 .shimmer-overlay {
@@ -31,35 +57,21 @@ input, textarea, select {
   background: linear-gradient(
     90deg,
     transparent,
-    rgba(255, 255, 255, 0.5),
+    rgba(255, 255, 255, 0.4),
     transparent
   );
-  animation: shimmer 1.5s infinite;
+  animation: shimmer 2s infinite linear;
 }
 
 .dark .shimmer-overlay {
   background: linear-gradient(
     90deg,
     transparent,
-    rgba(255, 255, 255, 0.08),
+    rgba(255, 255, 255, 0.05),
     transparent
   );
 }
 
-@keyframes spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-.spinner {
-  animation: spin 1s linear infinite;
-  border: 3px solid rgba(255, 255, 255, 0.3);
-  border-top-color: #ef4444; /* red-500 */
-  border-radius: 50%;
-  width: 40px;
-  height: 40px;
+input, textarea, select {
+  @apply transition-all duration-200;
 }
