@@ -85,10 +85,13 @@ func GetPosts(c *gin.Context) {
 	query := config.DB.Preload("User").Preload("Likes").Preload("Comments")
 
 	if s := c.Query("search"); s != "" {
-		query = query.Where("title ILIKE ? OR description ILIKE ?", "%"+s+"%", "%"+s+"%")
+		// Improve search by joining User and checking name, title, or description
+		// Note: use posts.title to avoid ambiguity if needed, but GORM handles most simple joins
+		searchTerm := "%" + s + "%"
+		query = query.Joins("User").Where("posts.title ILIKE ? OR posts.description ILIKE ? OR \"User\".name ILIKE ?", searchTerm, searchTerm, searchTerm)
 	}
 
-	if err := query.Order("created_at desc").Find(&posts).Error; err != nil {
+	if err := query.Order("posts.created_at desc").Find(&posts).Error; err != nil {
 		requestID, _ := c.Get("requestID")
 		utils.Logger.Error("GetPosts: Failed", zap.Any("request_id", requestID), zap.Error(err))
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to fetch posts"})
