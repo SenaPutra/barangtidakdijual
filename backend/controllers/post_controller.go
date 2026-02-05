@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"path/filepath"
 	"strings"
+	"time"
 
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
@@ -37,9 +38,15 @@ func CreatePost(c *gin.Context) {
 	defer src.Close()
 
 	cfg := config.LoadConfig()
-	_, err = utils.MinioClient.PutObject(context.Background(), cfg.MinioBucket, fileName, src, file.Size, minio.PutObjectOptions{
+
+	// Use a generous context timeout for the upload (5 minutes)
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
+	defer cancel()
+
+	_, err = utils.MinioClient.PutObject(ctx, cfg.MinioBucket, fileName, src, file.Size, minio.PutObjectOptions{
 		ContentType: file.Header.Get("Content-Type"),
 	})
+
 	if err != nil {
 		utils.Logger.Error("CreatePost: MinIO upload failed",
 			zap.Any("request_id", requestID),
@@ -47,7 +54,7 @@ func CreatePost(c *gin.Context) {
 			zap.String("bucket", cfg.MinioBucket),
 			zap.String("endpoint", cfg.MinioEndpoint),
 		)
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to upload image. Please try again later."})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to upload image. Technical error: " + err.Error()})
 		return
 	}
 
