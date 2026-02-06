@@ -10,33 +10,49 @@ const CreatePostModal = ({ onClose, onSuccess }) => {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [image, setImage] = useState(null);
+  const [imageBase64, setImageBase64] = useState('');
   const [preview, setPreview] = useState(null);
   const [loading, setLoading] = useState(false);
 
-  const handleImageChange = (e) => {
+  const convertToBase64 = (file) => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = (error) => reject(error);
+    });
+  };
+
+  const handleImageChange = async (e) => {
     const file = e.target.files[0];
     if (file) {
       setImage(file);
       setPreview(URL.createObjectURL(file));
+      try {
+        const base64 = await convertToBase64(file);
+        setImageBase64(base64);
+      } catch (err) {
+        console.error("Failed to convert image to base64", err);
+      }
     }
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!title || !image) return;
+    if (!title || !imageBase64) return;
     setLoading(true);
-    const formData = new FormData();
-    formData.append('title', title);
-    formData.append('description', description);
-    formData.append('image', image);
+
     try {
-      await api.post('/posts', formData, {
-        headers: { 'Content-Type': 'multipart/form-data' }
+      await api.post('/posts', {
+        title,
+        description,
+        image: imageBase64
       });
       onSuccess();
       onClose();
     } catch (err) {
       console.error(err);
+      alert(err.response?.data?.error || "Failed to create post");
     } finally {
       setLoading(false);
     }
@@ -55,7 +71,7 @@ const CreatePostModal = ({ onClose, onSuccess }) => {
 
         <div className="mb-8 sm:mb-10">
           <h2 className="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tighter">{t('header.create')}</h2>
-          <p className="text-slate-500 font-bold uppercase tracking-widest text-[10px] sm:text-xs mt-2">Share your masterpiece with the world</p>
+          <p className="text-slate-500 font-bold uppercase tracking-widest text-[10px] sm:text-xs mt-2">Share your masterpiece with the world (Direct Storage)</p>
         </div>
 
         <form onSubmit={handleSubmit} className="flex flex-col lg:flex-row gap-8 lg:gap-12">
@@ -83,7 +99,7 @@ const CreatePostModal = ({ onClose, onSuccess }) => {
                 <div className="absolute inset-0 flex items-center justify-center bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm z-10">
                   <div className="flex flex-col items-center">
                     <LoadingSpinner size="lg" />
-                    <p className="mt-4 text-xs font-black uppercase tracking-widest text-slate-500">Uploading...</p>
+                    <p className="mt-4 text-xs font-black uppercase tracking-widest text-slate-500">Processing...</p>
                   </div>
                 </div>
               )}

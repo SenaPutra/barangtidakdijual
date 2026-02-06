@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"log"
 	"os"
-	"strconv"
 
 	"github.com/joho/godotenv"
 	"gorm.io/driver/postgres"
@@ -19,16 +18,6 @@ type Config struct {
 	GoogleSecret   string
 	GoogleRedirect string
 	JWTSecret      string
-	UploadsDir     string
-	BaseURL        string
-
-	// MinIO / S3 Config
-	MinioEndpoint  string
-	MinioAccessKey string
-	MinioSecretKey string
-	MinioBucket    string
-	MinioRegion    string
-	MinioUseSSL    bool
 }
 
 var DB *gorm.DB
@@ -54,8 +43,6 @@ func LoadConfig() *Config {
 		googleRedirect = getEnv("GOOGLE_REDIRECT_URL", "http://localhost:8080/auth/callback")
 	}
 
-	useSSL, _ := strconv.ParseBool(getEnv("MINIO_USE_SSL", "false"))
-
 	return &Config{
 		Port:           getEnv("PORT", "8080"),
 		DatabaseURL:    dbURL,
@@ -63,15 +50,6 @@ func LoadConfig() *Config {
 		GoogleSecret:   getEnv("GOOGLE_CLIENT_SECRET", ""),
 		GoogleRedirect: googleRedirect,
 		JWTSecret:      getEnv("JWT_SECRET", "secret"),
-		UploadsDir:     getEnv("UPLOADS_DIR", "uploads"),
-		BaseURL:        getEnv("BASE_URL", "http://localhost:8080"),
-
-		MinioEndpoint:  getEnv("MINIO_ENDPOINT", ""),
-		MinioAccessKey: getEnv("MINIO_ACCESS_KEY", ""),
-		MinioSecretKey: getEnv("MINIO_SECRET_KEY", ""),
-		MinioBucket:    getEnv("MINIO_BUCKET", "barangtidakdijual"),
-		MinioRegion:    getEnv("MINIO_REGION", "us-east-1"),
-		MinioUseSSL:    useSSL,
 	}
 }
 
