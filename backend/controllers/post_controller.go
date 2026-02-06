@@ -16,10 +16,7 @@ import (
 
 func getFullImageURL(imagePath string) string {
 	if strings.HasPrefix(imagePath, "http") {
-		// If it's already an absolute URL (MinIO or legacy absolute path)
 		cfg := config.LoadConfig()
-
-		// Fix localhost if needed (for dev environment transitions)
 		if strings.Contains(imagePath, "localhost:8080") && !strings.Contains(cfg.BaseURL, "localhost:8080") {
 			baseURL := strings.TrimSuffix(cfg.BaseURL, "/")
 			return strings.Replace(imagePath, "http://localhost:8080", baseURL, 1)
@@ -27,7 +24,6 @@ func getFullImageURL(imagePath string) string {
 		return imagePath
 	}
 
-	// Construct absolute URL from relative path (Local storage)
 	cfg := config.LoadConfig()
 	baseURL := strings.TrimSuffix(cfg.BaseURL, "/")
 	return fmt.Sprintf("%s/%s", baseURL, imagePath)
@@ -47,7 +43,6 @@ func CreatePost(c *gin.Context) {
 	var dbImagePath string
 
 	if utils.IsMinioEnabled() {
-		// Upload to MinIO
 		url, err := utils.UploadToMinio(file)
 		if err != nil {
 			utils.Logger.Error("CreatePost: MinIO upload failed",
@@ -59,7 +54,6 @@ func CreatePost(c *gin.Context) {
 		}
 		dbImagePath = url
 	} else {
-		// Fallback to local storage
 		cfg := config.LoadConfig()
 		fileName := fmt.Sprintf("%s%s", uuid.New().String(), filepath.Ext(file.Filename))
 		relativeDir := cfg.UploadsDir
@@ -90,24 +84,28 @@ func CreatePost(c *gin.Context) {
 		return
 	}
 
-	// Return with full URL
 	post.ImageURL = getFullImageURL(post.ImageURL)
-	utils.Logger.Info("CreatePost: Success", zap.Any("request_id", requestID), zap.Uint("post_id", post.ID))
+	utils.Logger.Info("CreatePost: Success",
+		zap.Any("request_id", requestID),
+		zap.Uint("post_id", post.ID),
+		zap.String("storage", func() string { if utils.IsMinioEnabled() { return "minio" }; return "local" }()),
+	)
 	c.JSON(http.StatusCreated, post)
 }
 
 func GetPosts(c *gin.Context) {
+	requestID, _ := c.Get("requestID")
 	var posts []models.Post
 	query := config.DB.Preload("User").Preload("Likes").Preload("Comments")
 
-	if s := c.Query("search"); s != "" {
-		searchTerm := "%" + s + "%"
+	search := c.Query("search")
+	if search != "" {
+		searchTerm := "%" + search + "%"
 		query = query.Joins("User").Where("posts.title ILIKE ? OR posts.description ILIKE ? OR \"User\".name ILIKE ?", searchTerm, searchTerm, searchTerm)
 	}
 
 	if err := query.Order("posts.created_at desc").Find(&posts).Error; err != nil {
-		requestID, _ := c.Get("requestID")
-		utils.Logger.Error("GetPosts: Failed", zap.Any("request_id", requestID), zap.Error(err))
+		utils.Logger.Error("GetPosts: Failed to query DB", zap.Any("request_id", requestID), zap.Error(err))
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to fetch posts"})
 		return
 	}
@@ -116,6 +114,11 @@ func GetPosts(c *gin.Context) {
 		posts[i].ImageURL = getFullImageURL(posts[i].ImageURL)
 	}
 
+	utils.Logger.Info("GetPosts: Fetched successfully",
+		zap.Any("request_id", requestID),
+		zap.Int("count", len(posts)),
+		zap.String("search_term", search),
+	)
 	c.JSON(http.StatusOK, posts)
 }
 
