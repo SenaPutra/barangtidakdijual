@@ -9,7 +9,7 @@ Sebuah platform bergaya Pinterest untuk membagikan barang-barang berharga yang t
 - **Database**: PostgreSQL dengan GORM.
 - **Logging**: Zap Logger (Format JSON) dengan Request ID Tracing.
 - **Authentication**: Google OAuth 2.0 (Auth Code Flow) & Email/Password.
-- **Storage**: MinIO / S3 compatible storage (Recommended for Render persistence) with local fallback.
+- **Storage**: Database-only (Images stored as Base64 strings). No external file storage required.
 - **Diagnostics**: `/health` endpoint dan Request ID di setiap log.
 
 ### Frontend (React + Vite)
@@ -37,11 +37,6 @@ curl -X POST http://localhost:8080/auth/login \
   -d '{"email": "jules@example.com", "password": "password123"}'
 ```
 
-### 3. Get All Posts
-```bash
-curl -X GET http://localhost:8080/posts
-```
-
 ---
 
 ## 🔐 Konfigurasi Google Cloud Console
@@ -55,28 +50,14 @@ curl -X GET http://localhost:8080/posts
 
 ---
 
-## 🚀 Deployment (Render & Storage)
+## 🚀 Deployment (Render)
 
-Project ini mendukung **MinIO / S3** untuk penyimpanan gambar yang persisten.
+Project ini menyimpan semua data, termasuk gambar (Base64), langsung di dalam **PostgreSQL**. Tidak diperlukan konfigurasi storage tambahan (MinIO atau Persistent Disk).
 
-### 1. MinIO / S3 Storage (Recommended)
-Set environment variables berikut agar gambar tidak hilang saat redeploy:
-- `MINIO_ENDPOINT`: URL endpoint (e.g., `s3.amazonaws.com` atau endpoint MinIO Anda).
-- `MINIO_ACCESS_KEY`: Access key Anda.
-- `MINIO_SECRET_KEY`: Secret key Anda.
-- `MINIO_BUCKET`: Nama bucket (default: `barangtidakdijual`).
-- `MINIO_REGION`: Region bucket (e.g., `us-east-1`).
-- `MINIO_USE_SSL`: `true` jika menggunakan HTTPS.
-
-### 2. Local Storage (Fallback)
-Jika environment variable MinIO tidak diset, sistem akan menggunakan local storage.
-**PENTING**: Di Dashboard Render, Anda harus menambahkan **Disk** ke service backend.
-- Name: `uploads-disk`
-- Mount Path: `/app/uploads` (Sesuaikan dengan `UPLOADS_DIR`)
-
-### 3. General Environment Variables
+### Environment Variables
+- `DATABASE_URL`: URL PostgreSQL Anda.
 - `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT`
-- `BASE_URL`: URL backend Anda (e.g., `https://backend.onrender.com`)
+- `BASE_URL`: URL backend Anda.
 - `JWT_SECRET`: String random untuk security.
 
 Dibuat dengan ❤️ oleh Jules.

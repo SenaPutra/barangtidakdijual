@@ -1,13 +1,9 @@
 package controllers
 
 import (
-	"fmt"
 	"net/http"
-	"path/filepath"
-	"strings"
 
 	"github.com/gin-gonic/gin"
-	"github.com/google/uuid"
 	"github.com/jules/barangtidakdijual/config"
 	"github.com/jules/barangtidakdijual/models"
 	"github.com/jules/barangtidakdijual/utils"
@@ -15,66 +11,30 @@ import (
 )
 
 func getFullImageURL(imagePath string) string {
-	if strings.HasPrefix(imagePath, "http") {
-		cfg := config.LoadConfig()
-		if strings.Contains(imagePath, "localhost:8080") && !strings.Contains(cfg.BaseURL, "localhost:8080") {
-			baseURL := strings.TrimSuffix(cfg.BaseURL, "/")
-			return strings.Replace(imagePath, "http://localhost:8080", baseURL, 1)
-		}
-		return imagePath
-	}
-
-	cfg := config.LoadConfig()
-	baseURL := strings.TrimSuffix(cfg.BaseURL, "/")
-	return fmt.Sprintf("%s/%s", baseURL, imagePath)
+	// With Base64 storage in DB, the imagePath IS the full data (data:image/...)
+	return imagePath
 }
 
 func CreatePost(c *gin.Context) {
 	userID := c.MustGet("userID").(uint)
 	requestID, _ := c.Get("requestID")
 
-	file, err := c.FormFile("image")
-	if err != nil {
-		utils.Logger.Warn("CreatePost: Image missing", zap.Any("request_id", requestID), zap.Error(err))
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Image is required"})
+	var input struct {
+		Title       string `json:"title" binding:"required"`
+		Description string `json:"description"`
+		ImageBase64 string `json:"image" binding:"required"`
+	}
+
+	if err := c.ShouldBindJSON(&input); err != nil {
+		utils.Logger.Warn("CreatePost: Invalid input", zap.Any("request_id", requestID), zap.Error(err))
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid input: Title and Image are required"})
 		return
 	}
 
-	var dbImagePath string
-
-	if utils.IsMinioEnabled() {
-		url, err := utils.UploadToMinio(file)
-		if err != nil {
-			utils.Logger.Error("CreatePost: MinIO upload failed",
-				zap.Any("request_id", requestID),
-				zap.Error(err),
-			)
-			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to upload image to cloud storage"})
-			return
-		}
-		dbImagePath = url
-	} else {
-		cfg := config.LoadConfig()
-		fileName := fmt.Sprintf("%s%s", uuid.New().String(), filepath.Ext(file.Filename))
-		relativeDir := cfg.UploadsDir
-		filePath := filepath.Join(relativeDir, fileName)
-
-		if err := c.SaveUploadedFile(file, filePath); err != nil {
-			utils.Logger.Error("CreatePost: Local save failed",
-				zap.Any("request_id", requestID),
-				zap.Error(err),
-				zap.String("file_path", filePath),
-			)
-			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to save image locally"})
-			return
-		}
-		dbImagePath = fmt.Sprintf("%s/%s", relativeDir, fileName)
-	}
-
 	post := models.Post{
-		Title:       c.PostForm("title"),
-		Description: c.PostForm("description"),
-		ImageURL:    dbImagePath,
+		Title:       input.Title,
+		Description: input.Description,
+		ImageURL:    input.ImageBase64,
 		UserID:      userID,
 	}
 
@@ -84,11 +44,10 @@ func CreatePost(c *gin.Context) {
 		return
 	}
 
-	post.ImageURL = getFullImageURL(post.ImageURL)
-	utils.Logger.Info("CreatePost: Success",
+	utils.Logger.Info("CreatePost: Success (Base64)",
 		zap.Any("request_id", requestID),
 		zap.Uint("post_id", post.ID),
-		zap.String("storage", func() string { if utils.IsMinioEnabled() { return "minio" }; return "local" }()),
+		zap.String("storage", "database_base64"),
 	)
 	c.JSON(http.StatusCreated, post)
 }
@@ -110,10 +69,6 @@ func GetPosts(c *gin.Context) {
 		return
 	}
 
-	for i := range posts {
-		posts[i].ImageURL = getFullImageURL(posts[i].ImageURL)
-	}
-
 	utils.Logger.Info("GetPosts: Fetched successfully",
 		zap.Any("request_id", requestID),
 		zap.Int("count", len(posts)),
@@ -129,7 +84,6 @@ func GetPostByID(c *gin.Context) {
 		return
 	}
 
-	post.ImageURL = getFullImageURL(post.ImageURL)
 	c.JSON(http.StatusOK, post)
 }
 
