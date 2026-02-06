@@ -17,6 +17,23 @@ import (
 var MinioClient *minio.Client
 
 func InitMinio(cfg *config.Config) {
+	// Masking secret key for logs
+	maskedSecret := ""
+	if len(cfg.MinioSecretKey) > 4 {
+		maskedSecret = cfg.MinioSecretKey[:4] + "********"
+	} else if cfg.MinioSecretKey != "" {
+		maskedSecret = "********"
+	}
+
+	Logger.Info("DEBUG: MinIO Configuration Loaded",
+		zap.String("endpoint_raw", cfg.MinioEndpoint),
+		zap.String("access_key", cfg.MinioAccessKey),
+		zap.String("secret_key_masked", maskedSecret),
+		zap.String("bucket", cfg.MinioBucket),
+		zap.String("region", cfg.MinioRegion),
+		zap.Bool("use_ssl", cfg.MinioUseSSL),
+	)
+
 	if cfg.MinioEndpoint == "" {
 		Logger.Info("MinIO endpoint not configured, skipping MinIO initialization. Falling back to Local Storage.")
 		return
@@ -29,9 +46,7 @@ func InitMinio(cfg *config.Config) {
 	endpoint = strings.Split(endpoint, "/")[0] // Ensure no path is included
 
 	Logger.Info("Attempting to initialize MinIO client",
-		zap.String("endpoint", endpoint),
-		zap.String("bucket", cfg.MinioBucket),
-		zap.Bool("use_ssl", cfg.MinioUseSSL),
+		zap.String("processed_endpoint", endpoint),
 	)
 
 	var err error
@@ -42,7 +57,7 @@ func InitMinio(cfg *config.Config) {
 	})
 	if err != nil {
 		Logger.Error("Failed to initialize MinIO client instance", zap.Error(err))
-		MinioClient = nil // Ensure it is nil on error
+		MinioClient = nil
 		return
 	}
 
@@ -54,10 +69,7 @@ func InitMinio(cfg *config.Config) {
 			zap.Error(err),
 			zap.String("endpoint", endpoint),
 		)
-		// We DON'T set MinioClient to nil here because it might be a transient network error,
-		// but for this specific app, if we can't see the bucket at startup,
-		// maybe we should fallback to local?
-		// Let's be strict: if we can't verify connection, we disable MinIO for this session.
+		Logger.Warn("MinIO connection failed. Disabling MinIO for this session and falling back to Local Storage.")
 		MinioClient = nil
 		return
 	}
