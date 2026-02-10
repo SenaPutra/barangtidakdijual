@@ -50,10 +50,12 @@ func Register(c *gin.Context) {
 		Password: string(hashedPassword),
 		Name:     input.Name,
 		Picture:  "https://www.gravatar.com/avatar/00000000000000000000000000000000?d=mp&f=y",
+		// GoogleID will be nil by default, allowing multiple NULLs in DB
 	}
+
 	if err := config.DB.Create(&user).Error; err != nil {
-		utils.Logger.Warn("Register: Email conflict", zap.Any("request_id", requestID), zap.String("email", input.Email))
-		c.JSON(http.StatusConflict, gin.H{"error": "Email already exists"})
+		utils.Logger.Error("Register: DB Error", zap.Any("request_id", requestID), zap.Error(err))
+		c.JSON(http.StatusConflict, gin.H{"error": "Email already exists or registration failed"})
 		return
 	}
 	token, _ := utils.GenerateToken(user.ID)
@@ -107,21 +109,6 @@ func GoogleCallback(c *gin.Context) {
 		return
 	}
 
-	// Masked secret for debugging
-	maskedSecret := "empty"
-	if len(googleOauthConfig.ClientSecret) > 4 {
-		maskedSecret = googleOauthConfig.ClientSecret[:4] + "****"
-	} else if len(googleOauthConfig.ClientSecret) > 0 {
-		maskedSecret = "****"
-	}
-
-	utils.Logger.Info("GoogleCallback: Attempting primary exchange",
-		zap.Any("request_id", requestID),
-		zap.String("redirect_url", googleOauthConfig.RedirectURL),
-		zap.String("client_id_prefix", googleOauthConfig.ClientID[:5]),
-		zap.String("client_secret_prefix", maskedSecret),
-	)
-
 	token, err := googleOauthConfig.Exchange(context.Background(), code)
 	if err != nil {
 		utils.Logger.Warn("GoogleCallback: Primary exchange failed",
@@ -130,9 +117,6 @@ func GoogleCallback(c *gin.Context) {
 			zap.String("used_redirect", googleOauthConfig.RedirectURL),
 		)
 
-		utils.Logger.Info("GoogleCallback: Attempting fallback with postmessage", zap.Any("request_id", requestID))
-
-		// Create a temporary config for postmessage
 		postMessageConfig := *googleOauthConfig
 		postMessageConfig.RedirectURL = "postmessage"
 
@@ -141,12 +125,10 @@ func GoogleCallback(c *gin.Context) {
 			utils.Logger.Error("GoogleCallback: All exchange attempts failed",
 				zap.Any("request_id", requestID),
 				zap.Error(err),
-				zap.String("code_snippet", code[:10]+"..."),
 			)
-			c.JSON(http.StatusBadRequest, gin.H{"error": "Failed to exchange token. Detailed error: " + err.Error()})
+			c.JSON(http.StatusBadRequest, gin.H{"error": "Failed to exchange token: " + err.Error()})
 			return
 		}
-		utils.Logger.Info("GoogleCallback: Fallback exchange succeeded", zap.Any("request_id", requestID))
 	}
 
 	resp, err := http.Get("https://www.googleapis.com/oauth2/v2/userinfo?access_token=" + token.AccessToken)
@@ -169,12 +151,13 @@ func GoogleCallback(c *gin.Context) {
 		return
 	}
 
-	utils.Logger.Info("GoogleCallback: User info retrieved", zap.Any("request_id", requestID), zap.String("email", gu.Email))
-
 	var user models.User
-	if config.DB.Where("google_id = ?", gu.ID).Or("email = ?", gu.Email).First(&user).Error != nil {
+	// Search for user by google_id or email
+	if err := config.DB.Where("google_id = ?", gu.ID).Or("email = ?", gu.Email).First(&user).Error; err != nil {
+		// New User
+		googleID := gu.ID
 		user = models.User{
-			GoogleID: gu.ID,
+			GoogleID: &googleID,
 			Email:    gu.Email,
 			Name:     gu.Name,
 			Picture:  gu.Picture,
@@ -184,10 +167,21 @@ func GoogleCallback(c *gin.Context) {
 			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to create user"})
 			return
 		}
-	} else if user.GoogleID == "" {
-		user.GoogleID = gu.ID
-		user.Picture = gu.Picture
-		config.DB.Save(&user)
+	} else {
+		// Existing user found by google_id or email
+		changed := false
+		if user.GoogleID == nil || *user.GoogleID == "" {
+			googleID := gu.ID
+			user.GoogleID = &googleID
+			changed = true
+		}
+		if user.Picture == "" || user.Picture == "https://www.gravatar.com/avatar/00000000000000000000000000000000?d=mp&f=y" {
+			user.Picture = gu.Picture
+			changed = true
+		}
+		if changed {
+			config.DB.Save(&user)
+		}
 	}
 
 	jwtToken, _ := utils.GenerateToken(user.ID)
