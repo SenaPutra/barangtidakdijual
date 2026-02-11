@@ -13,6 +13,7 @@ import api from './api/axios';
 function AppContent() {
   const [posts, setPosts] = useState([]);
   const [search, setSearch] = useState('');
+  const [sortBy, setSortBy] = useState('newest');
   const [isDark, setIsDark] = useState(false);
   const [selectedPost, setSelectedPost] = useState(null);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
@@ -23,7 +24,7 @@ function AppContent() {
   const fetchPosts = async () => {
     setIsLoading(true);
     try {
-      const res = await api.get(`/posts?search=${search}`);
+      const res = await api.get(`/posts?search=${search}&sort=${sortBy}`);
       setPosts(res.data);
     } catch (err) {
       console.error("Failed to fetch posts:", err);
@@ -34,7 +35,7 @@ function AppContent() {
 
   useEffect(() => {
     if (view === 'feed') fetchPosts();
-  }, [search, view]);
+  }, [search, view, sortBy]);
 
   useEffect(() => {
     if (isDark) {
@@ -75,6 +76,8 @@ function AppContent() {
             onPostClick={setSelectedPost}
             onOpenAuthModal={() => setIsAuthModalOpen(true)}
             onUpdate={fetchPosts}
+            sortBy={sortBy}
+            onSortChange={setSortBy}
           />
         ) : (
           <Leaderboard />

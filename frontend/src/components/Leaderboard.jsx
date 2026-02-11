@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Trophy, Medal, Award, Star, User as UserIcon } from 'lucide-react';
+import { Trophy, Medal, Award, Star, User as UserIcon, Heart, LayoutGrid } from 'lucide-react';
 import { motion } from 'framer-motion';
 import api from '../api/axios';
 import LoadingSpinner from './LoadingSpinner';
@@ -7,11 +7,13 @@ import LoadingSpinner from './LoadingSpinner';
 const Leaderboard = () => {
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [sortBy, setSortBy] = useState('posts'); // 'posts' or 'likes'
 
   useEffect(() => {
     const fetchLeaderboard = async () => {
+      setLoading(true);
       try {
-        const res = await api.get('/leaderboard');
+        const res = await api.get(`/leaderboard?sort=${sortBy}`);
         setData(res.data);
       } catch (err) {
         console.error(err);
@@ -20,9 +22,9 @@ const Leaderboard = () => {
       }
     };
     fetchLeaderboard();
-  }, []);
+  }, [sortBy]);
 
-  if (loading) {
+  if (loading && data.length === 0) {
     return (
       <div className="pt-40 flex flex-col items-center justify-center">
         <LoadingSpinner size="lg" />
@@ -33,7 +35,7 @@ const Leaderboard = () => {
 
   return (
     <div className="pt-28 px-4 pb-12 max-w-4xl mx-auto">
-      <div className="text-center mb-16">
+      <div className="text-center mb-10">
         <motion.div
           initial={{ scale: 0 }}
           animate={{ scale: 1 }}
@@ -45,12 +47,41 @@ const Leaderboard = () => {
         <p className="text-slate-500 font-bold uppercase tracking-[0.3em] text-xs">Who owns the most un-ownable things?</p>
       </div>
 
+      {/* Sorting Tabs */}
+      <div className="flex justify-center mb-12">
+        <div className="bg-slate-100 dark:bg-slate-800 p-1.5 rounded-2xl flex gap-1">
+          <button
+            onClick={() => setSortBy('posts')}
+            className={`flex items-center gap-2 px-6 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest transition-all ${
+              sortBy === 'posts'
+              ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-md'
+              : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'
+            }`}
+          >
+            <LayoutGrid className="w-4 h-4" />
+            Most Posts
+          </button>
+          <button
+            onClick={() => setSortBy('likes')}
+            className={`flex items-center gap-2 px-6 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest transition-all ${
+              sortBy === 'likes'
+              ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-md'
+              : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'
+            }`}
+          >
+            <Heart className="w-4 h-4" />
+            Most Liked
+          </button>
+        </div>
+      </div>
+
       <div className="grid gap-4">
         {data.map((user, index) => (
           <motion.div
+            layout
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: index * 0.1 }}
+            transition={{ delay: index * 0.05 }}
             key={user.id}
             className={`flex items-center gap-4 p-6 rounded-[2.5rem] transition-all border ${
               index === 0
@@ -75,9 +106,15 @@ const Leaderboard = () => {
               <p className={`text-[10px] font-black uppercase tracking-widest ${index === 0 ? 'text-orange-200' : 'text-orange-500'}`}>{user.tier}</p>
             </div>
 
-            <div className="text-right">
-              <p className={`text-2xl font-black ${index === 0 ? 'text-white' : 'text-slate-900 dark:text-white'}`}>{user.post_count}</p>
-              <p className={`text-[9px] font-black uppercase tracking-tighter ${index === 0 ? 'text-orange-100' : 'text-slate-400'}`}>Masterpieces</p>
+            <div className="flex gap-8 px-4">
+              <div className="text-center">
+                <p className={`text-xl font-black ${index === 0 ? 'text-white' : 'text-slate-900 dark:text-white'}`}>{user.post_count}</p>
+                <p className={`text-[9px] font-black uppercase tracking-tighter ${index === 0 ? 'text-orange-100' : 'text-slate-400'}`}>Items</p>
+              </div>
+              <div className="text-center">
+                <p className={`text-xl font-black ${index === 0 ? 'text-white' : 'text-slate-900 dark:text-white'}`}>{user.like_count}</p>
+                <p className={`text-[9px] font-black uppercase tracking-tighter ${index === 0 ? 'text-orange-100' : 'text-slate-400'}`}>Likes</p>
+              </div>
             </div>
           </motion.div>
         ))}
