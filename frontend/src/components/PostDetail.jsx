@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, Heart, MessageCircle, Send, Trash2, Calendar, Share2 } from 'lucide-react';
+import { X, Heart, MessageCircle, Send, Trash2, Calendar, Share2, Tag as TagIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import api from '../api/axios';
@@ -116,7 +116,7 @@ const PostDetail = ({ post: initialPost, onClose, onUpdate, onOpenAuthModal }) =
               <img src={post.user?.picture} alt="" className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl border-2 border-slate-100 dark:border-slate-800 shadow-sm object-cover" />
               <div>
                 <span className="block font-black text-sm sm:text-base text-slate-900 dark:text-white tracking-tight">{post.user?.name}</span>
-                <span className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest">Masterpiece Creator</span>
+                <span className="block text-[10px] font-bold text-orange-500 uppercase tracking-widest">{post.user?.tier}</span>
               </div>
             </div>
 
@@ -151,6 +151,15 @@ const PostDetail = ({ post: initialPost, onClose, onUpdate, onOpenAuthModal }) =
 
           <div className="flex-1 overflow-y-auto px-6 sm:px-8 py-4">
             <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tighter mb-4 leading-tight">{post.title}</h2>
+
+            <div className="flex flex-wrap gap-2 mb-6">
+              {post.tags?.map(tag => (
+                <span key={tag.id} className="bg-slate-100 dark:bg-slate-800 text-[10px] font-black text-slate-500 dark:text-slate-400 px-3 py-1.5 rounded-full uppercase tracking-widest flex items-center gap-2">
+                  <TagIcon className="w-3 h-3 text-orange-500" /> {tag.name}
+                </span>
+              ))}
+            </div>
+
             <p className="text-slate-500 dark:text-slate-400 font-medium text-sm sm:text-base leading-relaxed mb-8">{post.description}</p>
 
             <div className="pt-6 border-t border-slate-50 dark:border-slate-800">
@@ -184,21 +193,8 @@ const PostDetail = ({ post: initialPost, onClose, onUpdate, onOpenAuthModal }) =
                             </button>
                           </div>
                         </div>
-
-                        {cmt.replies?.map(reply => (
-                          <div key={reply.id} className="flex gap-3 sm:gap-4 ml-10 sm:ml-12">
-                            <img src={reply.user?.picture} alt="" className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg border border-slate-100 dark:border-slate-800 object-cover" />
-                            <div className="bg-slate-50/50 dark:bg-slate-800/30 p-3 rounded-[1rem] sm:rounded-[1.2rem] rounded-tl-none flex-1">
-                              <p className="text-[9px] sm:text-[10px] font-black text-slate-900 dark:text-white mb-1 uppercase tracking-tight">{reply.user?.name}</p>
-                              <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">{reply.content}</p>
-                            </div>
-                          </div>
-                        ))}
                       </div>
                     ))}
-                    {(!post.comments || post.comments.length === 0) && (
-                      <p className="text-center text-slate-300 dark:text-slate-700 py-10 text-xs font-black uppercase tracking-[0.3em]">{t('post.no_comments')}</p>
-                    )}
                   </>
                 )}
               </div>

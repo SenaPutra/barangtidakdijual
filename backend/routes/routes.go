@@ -24,6 +24,8 @@ func SetupRoutes(r *gin.Engine) {
 	r.GET("/posts", controllers.GetPosts)
 	r.GET("/posts/:id", controllers.GetPostByID)
 
+	r.GET("/leaderboard", controllers.GetLeaderboard)
+
 	p := r.Group("/")
 	p.Use(middleware.AuthMiddleware())
 	{

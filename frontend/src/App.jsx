@@ -7,6 +7,7 @@ import Feed from './components/Feed';
 import PostDetail from './components/PostDetail';
 import CreatePostModal from './components/CreatePostModal';
 import AuthModal from './components/AuthModal';
+import Leaderboard from './components/Leaderboard';
 import api from './api/axios';
 
 function AppContent() {
@@ -17,6 +18,7 @@ function AppContent() {
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const [view, setView] = useState('feed'); // 'feed' or 'leaderboard'
 
   const fetchPosts = async () => {
     setIsLoading(true);
@@ -30,7 +32,9 @@ function AppContent() {
     }
   };
 
-  useEffect(() => { fetchPosts(); }, [search]);
+  useEffect(() => {
+    if (view === 'feed') fetchPosts();
+  }, [search, view]);
 
   useEffect(() => {
     if (isDark) {
@@ -59,16 +63,22 @@ function AppContent() {
         isDark={isDark}
         onOpenCreateModal={() => setIsCreateModalOpen(true)}
         onOpenAuthModal={() => setIsAuthModalOpen(true)}
+        currentView={view}
+        onViewChange={setView}
       />
 
       <main>
-        <Feed
-          posts={posts}
-          isLoading={isLoading}
-          onPostClick={setSelectedPost}
-          onOpenAuthModal={() => setIsAuthModalOpen(true)}
-          onUpdate={fetchPosts}
-        />
+        {view === 'feed' ? (
+          <Feed
+            posts={posts}
+            isLoading={isLoading}
+            onPostClick={setSelectedPost}
+            onOpenAuthModal={() => setIsAuthModalOpen(true)}
+            onUpdate={fetchPosts}
+          />
+        ) : (
+          <Leaderboard />
+        )}
       </main>
 
       {selectedPost && (

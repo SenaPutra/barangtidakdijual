@@ -2,6 +2,7 @@ package controllers
 
 import (
 	"net/http"
+	"strings"
 
 	"github.com/gin-gonic/gin"
 	"github.com/jules/barangtidakdijual/config"
@@ -11,8 +12,16 @@ import (
 )
 
 func getFullImageURL(imagePath string) string {
-	// With Base64 storage in DB, the imagePath IS the full data (data:image/...)
 	return imagePath
+}
+
+func populateUserTiers(posts []models.Post) {
+	for i := range posts {
+		var count int64
+		config.DB.Model(&models.Post{}).Where("user_id = ?", posts[i].UserID).Count(&count)
+		posts[i].User.PostCount = count
+		posts[i].User.Tier = models.GetUserTier(count)
+	}
 }
 
 func CreatePost(c *gin.Context) {
@@ -20,9 +29,10 @@ func CreatePost(c *gin.Context) {
 	requestID, _ := c.Get("requestID")
 
 	var input struct {
-		Title       string `json:"title" binding:"required"`
-		Description string `json:"description"`
-		ImageBase64 string `json:"image" binding:"required"`
+		Title       string   `json:"title" binding:"required"`
+		Description string   `json:"description"`
+		ImageBase64 string   `json:"image" binding:"required"`
+		Tags        []string `json:"tags"`
 	}
 
 	if err := c.ShouldBindJSON(&input); err != nil {
@@ -31,11 +41,24 @@ func CreatePost(c *gin.Context) {
 		return
 	}
 
+	// Handle Tags
+	var tags []models.Tag
+	for _, tagName := range input.Tags {
+		tagName = strings.TrimSpace(strings.ToLower(tagName))
+		if tagName == "" {
+			continue
+		}
+		var tag models.Tag
+		config.DB.Where("name = ?", tagName).FirstOrCreate(&tag, models.Tag{Name: tagName})
+		tags = append(tags, tag)
+	}
+
 	post := models.Post{
 		Title:       input.Title,
 		Description: input.Description,
 		ImageURL:    input.ImageBase64,
 		UserID:      userID,
+		Tags:        tags,
 	}
 
 	if err := config.DB.Create(&post).Error; err != nil {
@@ -44,23 +67,36 @@ func CreatePost(c *gin.Context) {
 		return
 	}
 
-	utils.Logger.Info("CreatePost: Success (Base64)",
+	utils.Logger.Info("CreatePost: Success (Base64 + Tags)",
 		zap.Any("request_id", requestID),
 		zap.Uint("post_id", post.ID),
-		zap.String("storage", "database_base64"),
 	)
+
+	// Preload tags and user for response
+	config.DB.Preload("User").Preload("Tags").First(&post, post.ID)
+
+	var count int64
+	config.DB.Model(&models.Post{}).Where("user_id = ?", post.UserID).Count(&count)
+	post.User.PostCount = count
+	post.User.Tier = models.GetUserTier(count)
+
 	c.JSON(http.StatusCreated, post)
 }
 
 func GetPosts(c *gin.Context) {
 	requestID, _ := c.Get("requestID")
 	var posts []models.Post
-	query := config.DB.Preload("User").Preload("Likes").Preload("Comments")
+	query := config.DB.Preload("User").Preload("Likes").Preload("Comments").Preload("Tags")
 
 	search := c.Query("search")
 	if search != "" {
 		searchTerm := "%" + search + "%"
-		query = query.Joins("User").Where("posts.title ILIKE ? OR posts.description ILIKE ? OR \"User\".name ILIKE ?", searchTerm, searchTerm, searchTerm)
+		query = query.Joins("User").
+			Joins("LEFT JOIN post_tags ON post_tags.post_id = posts.id").
+			Joins("LEFT JOIN tags ON tags.id = post_tags.tag_id").
+			Where("posts.title ILIKE ? OR posts.description ILIKE ? OR \"User\".name ILIKE ? OR tags.name ILIKE ?",
+				searchTerm, searchTerm, searchTerm, searchTerm).
+			Group("posts.id") // Avoid duplicates due to multiple tags
 	}
 
 	if err := query.Order("posts.created_at desc").Find(&posts).Error; err != nil {
@@ -68,6 +104,8 @@ func GetPosts(c *gin.Context) {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to fetch posts"})
 		return
 	}
+
+	populateUserTiers(posts)
 
 	utils.Logger.Info("GetPosts: Fetched successfully",
 		zap.Any("request_id", requestID),
@@ -79,10 +117,15 @@ func GetPosts(c *gin.Context) {
 
 func GetPostByID(c *gin.Context) {
 	var post models.Post
-	if err := config.DB.Preload("User").Preload("Likes").Preload("Comments.User").Preload("Comments.Replies.User").First(&post, c.Param("id")).Error; err != nil {
+	if err := config.DB.Preload("User").Preload("Likes").Preload("Comments.User").Preload("Comments.Replies.User").Preload("Tags").First(&post, c.Param("id")).Error; err != nil {
 		c.JSON(http.StatusNotFound, gin.H{"error": "Post not found"})
 		return
 	}
+
+	var count int64
+	config.DB.Model(&models.Post{}).Where("user_id = ?", post.UserID).Count(&count)
+	post.User.PostCount = count
+	post.User.Tier = models.GetUserTier(count)
 
 	c.JSON(http.StatusOK, post)
 }

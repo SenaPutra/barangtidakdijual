@@ -27,6 +27,13 @@ func InitAuth(cfg *config.Config) {
 	}
 }
 
+func populateTier(user *models.User) {
+	var count int64
+	config.DB.Model(&models.Post{}).Where("user_id = ?", user.ID).Count(&count)
+	user.PostCount = count
+	user.Tier = models.GetUserTier(count)
+}
+
 func Register(c *gin.Context) {
 	requestID, _ := c.Get("requestID")
 	var input struct {
@@ -50,7 +57,6 @@ func Register(c *gin.Context) {
 		Password: string(hashedPassword),
 		Name:     input.Name,
 		Picture:  "https://www.gravatar.com/avatar/00000000000000000000000000000000?d=mp&f=y",
-		// GoogleID will be nil by default, allowing multiple NULLs in DB
 	}
 
 	if err := config.DB.Create(&user).Error; err != nil {
@@ -58,6 +64,8 @@ func Register(c *gin.Context) {
 		c.JSON(http.StatusConflict, gin.H{"error": "Email already exists or registration failed"})
 		return
 	}
+
+	populateTier(&user)
 	token, _ := utils.GenerateToken(user.ID)
 	c.JSON(http.StatusCreated, gin.H{"token": token, "user": user})
 }
@@ -83,6 +91,8 @@ func Login(c *gin.Context) {
 		c.JSON(http.StatusUnauthorized, gin.H{"error": "Invalid email or password"})
 		return
 	}
+
+	populateTier(&user)
 	token, _ := utils.GenerateToken(user.ID)
 	c.JSON(http.StatusOK, gin.H{"token": token, "user": user})
 }
@@ -152,9 +162,7 @@ func GoogleCallback(c *gin.Context) {
 	}
 
 	var user models.User
-	// Search for user by google_id or email
 	if err := config.DB.Where("google_id = ?", gu.ID).Or("email = ?", gu.Email).First(&user).Error; err != nil {
-		// New User
 		googleID := gu.ID
 		user = models.User{
 			GoogleID: &googleID,
@@ -168,7 +176,6 @@ func GoogleCallback(c *gin.Context) {
 			return
 		}
 	} else {
-		// Existing user found by google_id or email
 		changed := false
 		if user.GoogleID == nil || *user.GoogleID == "" {
 			googleID := gu.ID
@@ -184,6 +191,7 @@ func GoogleCallback(c *gin.Context) {
 		}
 	}
 
+	populateTier(&user)
 	jwtToken, _ := utils.GenerateToken(user.ID)
 	utils.Logger.Info("GoogleCallback: Success", zap.Any("request_id", requestID), zap.Uint("user_id", user.ID))
 	c.JSON(http.StatusOK, gin.H{"token": jwtToken, "user": user})
