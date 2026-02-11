@@ -1,9 +1,9 @@
 
-2026/02/11 07:03:46 [35m/app/backend/config/config.go:63
+2026/02/11 08:14:50 [35m/app/backend/config/config.go:63
 [0m[31m[error] [0mfailed to initialize database, got error failed to connect to `user=user database=barangtidakdijual`:
 	127.0.0.1:5432 (localhost): dial error: dial tcp 127.0.0.1:5432: connect: connection refused
 	[::1]:5432 (localhost): dial error: dial tcp [::1]:5432: connect: connection refused
-2026/02/11 07:03:46 Failed to connect to database:failed to connect to `user=user database=barangtidakdijual`:
+2026/02/11 08:14:50 Failed to connect to database:failed to connect to `user=user database=barangtidakdijual`:
 	127.0.0.1:5432 (localhost): dial error: dial tcp 127.0.0.1:5432: connect: connection refused
 	[::1]:5432 (localhost): dial error: dial tcp [::1]:5432: connect: connection refused
 exit status 1

@@ -86,9 +86,12 @@ func CreatePost(c *gin.Context) {
 func GetPosts(c *gin.Context) {
 	requestID, _ := c.Get("requestID")
 	var posts []models.Post
+
+	sortBy := c.Query("sort") // "newest" or "likes"
+	search := c.Query("search")
+
 	query := config.DB.Preload("User").Preload("Likes").Preload("Comments").Preload("Tags")
 
-	search := c.Query("search")
 	if search != "" {
 		searchTerm := "%" + search + "%"
 		query = query.Joins("User").
@@ -96,10 +99,22 @@ func GetPosts(c *gin.Context) {
 			Joins("LEFT JOIN tags ON tags.id = post_tags.tag_id").
 			Where("posts.title ILIKE ? OR posts.description ILIKE ? OR \"User\".name ILIKE ? OR tags.name ILIKE ?",
 				searchTerm, searchTerm, searchTerm, searchTerm).
-			Group("posts.id") // Avoid duplicates due to multiple tags
+			Group("posts.id")
 	}
 
-	if err := query.Order("posts.created_at desc").Find(&posts).Error; err != nil {
+	if sortBy == "likes" {
+		// Join with likes to order by count
+		// Note: we need to handle the case where search also joined/grouped
+		// GORM might be tricky here, let's use a subquery or join carefully
+		query = query.Select("posts.*, COUNT(likes.id) as likes_count").
+			Joins("LEFT JOIN likes ON likes.post_id = posts.id").
+			Group("posts.id").
+			Order("likes_count DESC, posts.created_at DESC")
+	} else {
+		query = query.Order("posts.created_at DESC")
+	}
+
+	if err := query.Find(&posts).Error; err != nil {
 		utils.Logger.Error("GetPosts: Failed to query DB", zap.Any("request_id", requestID), zap.Error(err))
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to fetch posts"})
 		return
@@ -111,6 +126,7 @@ func GetPosts(c *gin.Context) {
 		zap.Any("request_id", requestID),
 		zap.Int("count", len(posts)),
 		zap.String("search_term", search),
+		zap.String("sort_by", sortBy),
 	)
 	c.JSON(http.StatusOK, posts)
 }
