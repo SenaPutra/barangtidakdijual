@@ -1,5 +1,5 @@
 {
-  "header": { "search": "Search items...", "login": "Login", "create": "Create Post", "logout": "Logout" },
+  "header": { "search": "Search items...", "login": "Login", "create": "Create Post", "logout": "Logout", "leaderboard": "Leaderboard" },
   "home": { "title": "Not For Sale", "subtitle": "Discover items that money can't buy." },
   "post": {
     "title": "Title",
@@ -13,7 +13,14 @@
     "delete": "Delete Post",
     "confirm_delete": "Are you sure you want to delete this post?",
     "no_comments": "No comments yet.",
-    "login_to_comment": "Login to comment..."
+    "login_to_comment": "Login to comment...",
+    "tags": "Tags",
+    "add_tag": "Add a tag..."
+  },
+  "leaderboard": {
+    "title": "The Hall of Masters",
+    "subtitle": "Who owns the most un-ownable things?",
+    "masterpieces": "Masterpieces"
   },
   "auth": {
     "login": "Login",

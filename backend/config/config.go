@@ -27,7 +27,6 @@ func LoadConfig() *Config {
 
 	dbURL := getEnv("DATABASE_URL", "")
 	if dbURL == "" {
-		// Fallback to individual components for local dev
 		dbHost := getEnv("DB_HOST", "localhost")
 		dbUser := getEnv("DB_USER", "user")
 		dbPass := getEnv("DB_PASSWORD", "password")
@@ -37,7 +36,6 @@ func LoadConfig() *Config {
 			dbHost, dbUser, dbPass, dbName, dbPort)
 	}
 
-	// Support both GOOGLE_REDIRECT and GOOGLE_REDIRECT_URL
 	googleRedirect := getEnv("GOOGLE_REDIRECT", "")
 	if googleRedirect == "" {
 		googleRedirect = getEnv("GOOGLE_REDIRECT_URL", "http://localhost:8080/auth/callback")
@@ -66,5 +64,5 @@ func InitDB(cfg *Config) {
 	if err != nil {
 		log.Fatal("Failed to connect to database:", err)
 	}
-	DB.AutoMigrate(&models.User{}, &models.Post{}, &models.Like{}, &models.Comment{})
+	DB.AutoMigrate(&models.User{}, &models.Post{}, &models.Like{}, &models.Comment{}, &models.Tag{})
 }

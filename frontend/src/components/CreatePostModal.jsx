@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
-import { X, Upload } from 'lucide-react';
+import { X, Upload, Plus, Tag as TagIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import api from '../api/axios';
 import LoadingSpinner from './LoadingSpinner';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 
 const CreatePostModal = ({ onClose, onSuccess }) => {
   const { t } = useTranslation();
@@ -13,6 +13,8 @@ const CreatePostModal = ({ onClose, onSuccess }) => {
   const [imageBase64, setImageBase64] = useState('');
   const [preview, setPreview] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [tagInput, setTagInput] = useState('');
+  const [tags, setTags] = useState([]);
 
   const convertToBase64 = (file) => {
     return new Promise((resolve, reject) => {
@@ -37,6 +39,18 @@ const CreatePostModal = ({ onClose, onSuccess }) => {
     }
   };
 
+  const addTag = () => {
+    const tag = tagInput.trim().toLowerCase();
+    if (tag && !tags.includes(tag)) {
+      setTags([...tags, tag]);
+      setTagInput('');
+    }
+  };
+
+  const removeTag = (tagToRemove) => {
+    setTags(tags.filter(t => t !== tagToRemove));
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!title || !imageBase64) return;
@@ -46,7 +60,8 @@ const CreatePostModal = ({ onClose, onSuccess }) => {
       await api.post('/posts', {
         title,
         description,
-        image: imageBase64
+        image: imageBase64,
+        tags
       });
       onSuccess();
       onClose();
@@ -71,7 +86,7 @@ const CreatePostModal = ({ onClose, onSuccess }) => {
 
         <div className="mb-8 sm:mb-10">
           <h2 className="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tighter">{t('header.create')}</h2>
-          <p className="text-slate-500 font-bold uppercase tracking-widest text-[10px] sm:text-xs mt-2">Share your masterpiece with the world (Direct Storage)</p>
+          <p className="text-slate-500 font-bold uppercase tracking-widest text-[10px] sm:text-xs mt-2">Share your masterpiece with the world</p>
         </div>
 
         <form onSubmit={handleSubmit} className="flex flex-col lg:flex-row gap-8 lg:gap-12">
@@ -118,6 +133,45 @@ const CreatePostModal = ({ onClose, onSuccess }) => {
                 className="w-full px-0 py-3 bg-transparent border-b-2 border-slate-100 dark:border-slate-800 focus:border-orange-500 outline-none font-black text-2xl sm:text-3xl text-slate-900 dark:text-white transition-all placeholder:text-slate-200 dark:placeholder:text-slate-700"
                 disabled={loading}
               />
+            </div>
+
+            <div className="space-y-2">
+              <label className="block text-[10px] font-black uppercase tracking-[0.3em] ml-1 text-slate-400">Tags</label>
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  placeholder="Add a tag..."
+                  value={tagInput}
+                  onChange={(e) => setTagInput(e.target.value)}
+                  onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), addTag())}
+                  className="flex-1 px-5 py-3 bg-slate-50 dark:bg-slate-800/50 rounded-2xl outline-none text-slate-700 dark:text-slate-200 font-bold transition-all border border-transparent focus:border-orange-500/50"
+                />
+                <button
+                  type="button"
+                  onClick={addTag}
+                  className="p-3 bg-slate-900 dark:bg-white text-white dark:text-slate-900 rounded-2xl hover:scale-105 transition-all"
+                >
+                  <Plus className="w-5 h-5" />
+                </button>
+              </div>
+              <div className="flex flex-wrap gap-2 mt-2">
+                <AnimatePresence>
+                  {tags.map(tag => (
+                    <motion.span
+                      key={tag}
+                      initial={{ opacity: 0, scale: 0.8 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0, scale: 0.8 }}
+                      className="bg-orange-100 dark:bg-orange-950/40 text-orange-600 dark:text-orange-400 px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-widest flex items-center gap-2 group"
+                    >
+                      <TagIcon className="w-3 h-3" /> {tag}
+                      <button type="button" onClick={() => removeTag(tag)} className="hover:text-red-500 transition-colors">
+                        <X className="w-3 h-3" />
+                      </button>
+                    </motion.span>
+                  ))}
+                </AnimatePresence>
+              </div>
             </div>
 
             <div className="space-y-2 flex-1">

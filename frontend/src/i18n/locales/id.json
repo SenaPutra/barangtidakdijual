@@ -1,6 +1,6 @@
 {
-  "header": { "search": "Cari barang...", "login": "Masuk", "create": "Buat Postingan", "logout": "Keluar" },
-  "home": { "title": "Barang Tidak Dijual", "subtitle": "Temukan barang-barang yang tidak bisa dibeli dengan uang." },
+  "header": { "search": "Cari barang...", "login": "Masuk", "create": "Buat Postingan", "logout": "Keluar", "leaderboard": "Papan Peringkat" },
+  "home": { "title": "Tidak Dijual", "subtitle": "Temukan barang-barang yang tidak bisa dibeli dengan uang." },
   "post": {
     "title": "Judul",
     "description": "Deskripsi",
@@ -11,9 +11,16 @@
     "comment": "Komentar",
     "reply": "Balas",
     "delete": "Hapus Postingan",
-    "confirm_delete": "Apakah Anda yakin ingin menghapus postingan ini?",
+    "confirm_delete": "Yakin ingin menghapus postingan ini?",
     "no_comments": "Belum ada komentar.",
-    "login_to_comment": "Masuk untuk berkomentar..."
+    "login_to_comment": "Masuk untuk berkomentar..." ,
+    "tags": "Label",
+    "add_tag": "Tambah label..."
+  },
+  "leaderboard": {
+    "title": "Aula Sang Maestro",
+    "subtitle": "Siapa pemilik barang unik terbanyak?",
+    "masterpieces": "Karya Agung"
   },
   "auth": {
     "login": "Masuk",
