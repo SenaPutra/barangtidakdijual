@@ -1,13 +1,14 @@
-import React, { useState, useEffect } from 'react';
-import { Trophy, Medal, Award, Star, User as UserIcon, Heart, LayoutGrid } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import { Trophy, Medal, Star, Heart, LayoutGrid } from 'lucide-react';
 import { motion } from 'framer-motion';
 import api from '../api/axios';
 import LoadingSpinner from './LoadingSpinner';
+import { animate, utils } from 'animejs';
 
 const Leaderboard = () => {
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [sortBy, setSortBy] = useState('posts'); // 'posts' or 'likes'
+  const [sortBy, setSortBy] = useState('posts');
 
   useEffect(() => {
     const fetchLeaderboard = async () => {
@@ -23,6 +24,18 @@ const Leaderboard = () => {
     };
     fetchLeaderboard();
   }, [sortBy]);
+
+  useEffect(() => {
+    if (!loading && data.length > 0) {
+      animate('.leaderboard-item', {
+        translateX: [-50, 0],
+        opacity: [0, 1],
+        delay: utils.stagger(100),
+        easing: 'easeOutExpo',
+        duration: 800
+      });
+    }
+  }, [loading, data]);
 
   if (loading && data.length === 0) {
     return (
@@ -47,7 +60,6 @@ const Leaderboard = () => {
         <p className="text-slate-500 font-bold uppercase tracking-[0.3em] text-xs">Who owns the most un-ownable things?</p>
       </div>
 
-      {/* Sorting Tabs */}
       <div className="flex justify-center mb-12">
         <div className="bg-slate-100 dark:bg-slate-800 p-1.5 rounded-2xl flex gap-1">
           <button
@@ -77,13 +89,9 @@ const Leaderboard = () => {
 
       <div className="grid gap-4">
         {data.map((user, index) => (
-          <motion.div
-            layout
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: index * 0.05 }}
+          <div
             key={user.id}
-            className={`flex items-center gap-4 p-6 rounded-[2.5rem] transition-all border ${
+            className={`leaderboard-item flex items-center gap-4 p-6 rounded-[2.5rem] transition-all border opacity-0 ${
               index === 0
               ? 'bg-gradient-to-r from-orange-500 to-red-500 border-transparent shadow-xl shadow-orange-500/20 text-white'
               : 'bg-white dark:bg-slate-800 border-slate-100 dark:border-slate-700 shadow-sm'
@@ -116,7 +124,7 @@ const Leaderboard = () => {
                 <p className={`text-[9px] font-black uppercase tracking-tighter ${index === 0 ? 'text-orange-100' : 'text-slate-400'}`}>Likes</p>
               </div>
             </div>
-          </motion.div>
+          </div>
         ))}
       </div>
     </div>
