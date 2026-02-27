@@ -1,19 +1,32 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Search, Moon, Sun, Plus, Globe, LogIn, Trophy } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import { motion, AnimatePresence } from 'framer-motion';
+import { animate } from 'animejs';
 
 const Header = ({ onSearch, toggleTheme, isDark, onOpenCreateModal, onOpenAuthModal, currentView, onViewChange }) => {
   const { t, i18n } = useTranslation();
   const { user, logout } = useAuth();
   const [scrolled, setScrolled] = useState(false);
   const [searchValue, setSearchValue] = useState('');
+  const logoRef = useRef(null);
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 20);
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  useEffect(() => {
+    if (logoRef.current) {
+      animate(logoRef.current, {
+        scale: [0.5, 1],
+        rotate: '1turn',
+        duration: 1200,
+        easing: 'easeOutElastic(1, .5)'
+      });
+    }
   }, []);
 
   const handleSearch = (e) => {
@@ -31,16 +44,19 @@ const Header = ({ onSearch, toggleTheme, isDark, onOpenCreateModal, onOpenAuthMo
       scrolled ? 'bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl shadow-lg border-b border-slate-100 dark:border-slate-800' : 'bg-transparent'
     }`}>
       <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
-        {/* Logo */}
         <div
           onClick={() => onViewChange('feed')}
           className="flex items-center gap-2 cursor-pointer group"
         >
-          <div className="w-10 h-10 accent-gradient rounded-xl flex items-center justify-center text-white font-black text-2xl group-hover:scale-110 transition-all duration-300 shadow-lg shadow-orange-500/20">B</div>
+          <div
+            ref={logoRef}
+            className="w-10 h-10 accent-gradient rounded-xl flex items-center justify-center text-white font-black text-2xl group-hover:scale-110 transition-all duration-300 shadow-lg shadow-orange-500/20"
+          >
+            B
+          </div>
           <h1 className="text-xl font-black text-slate-900 dark:text-white hidden md:block tracking-tighter">BTD<span className="accent-text-gradient">.com</span></h1>
         </div>
 
-        {/* Search Bar */}
         <div className={`relative flex items-center transition-all duration-500 flex-1 max-w-xl ${scrolled ? 'scale-95' : 'scale-100'}`}>
           <Search className="absolute left-4 w-4 h-4 text-slate-400" />
           <input
@@ -52,7 +68,6 @@ const Header = ({ onSearch, toggleTheme, isDark, onOpenCreateModal, onOpenAuthMo
           />
         </div>
 
-        {/* Actions */}
         <div className="flex items-center gap-1 md:gap-3">
           <button
             onClick={() => onViewChange('leaderboard')}

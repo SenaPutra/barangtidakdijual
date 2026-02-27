@@ -98,7 +98,6 @@ const PostDetail = ({ post: initialPost, onClose, onUpdate, onOpenAuthModal }) =
           <X className="w-5 h-5 text-slate-700 dark:text-white group-hover:scale-110 transition-transform" />
         </button>
 
-        {/* Left Side: Image */}
         <div className="w-full lg:w-[60%] h-[300px] sm:h-[400px] lg:h-full bg-slate-50 dark:bg-slate-950 flex items-center justify-center relative overflow-hidden group/img shrink-0">
           <img src={post.image_url} alt={post.title} className="max-w-full max-h-full object-contain z-10 p-4 transition-transform duration-700 group-hover/img:scale-105" />
           <div className="absolute inset-0 bg-gradient-to-tr from-orange-500/5 to-transparent opacity-50" />
@@ -109,7 +108,6 @@ const PostDetail = ({ post: initialPost, onClose, onUpdate, onOpenAuthModal }) =
           )}
         </div>
 
-        {/* Right Side: Details */}
         <div className="w-full lg:w-[40%] h-full flex flex-col bg-white dark:bg-slate-900 border-l border-slate-100 dark:border-slate-800 overflow-hidden">
           <div className="p-6 sm:p-8 pb-4 flex items-center justify-between">
             <div className="flex items-center gap-4">

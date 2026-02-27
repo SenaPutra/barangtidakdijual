@@ -1,11 +1,13 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { Heart, Tag as TagIcon } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useAuth } from '../context/AuthContext';
 import api from '../api/axios';
+import { animate } from 'animejs';
 
 const PostCard = ({ post, onClick, onOpenAuthModal, onUpdate, index }) => {
   const { user } = useAuth();
+  const cardRef = useRef(null);
 
   const handleLike = async (e) => {
     e.stopPropagation();
@@ -26,22 +28,45 @@ const PostCard = ({ post, onClick, onOpenAuthModal, onUpdate, index }) => {
     }
   };
 
+  const onMouseEnter = () => {
+    if (cardRef.current) {
+      animate(cardRef.current, {
+        scale: 1.02,
+        boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
+        duration: 400,
+        easing: 'easeOutQuad'
+      });
+    }
+  };
+
+  const onMouseLeave = () => {
+    if (cardRef.current) {
+      animate(cardRef.current, {
+        scale: 1,
+        boxShadow: '0 1px 2px 0 rgba(0, 0, 0, 0.05)',
+        duration: 400,
+        easing: 'easeOutQuad'
+      });
+    }
+  };
+
   const isLiked = user && post.likes?.some(l => l.user_id === user.id);
 
   return (
     <motion.div
+      ref={cardRef}
       initial={{ opacity: 0, y: 30 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, delay: index * 0.05 }}
-      className="relative group cursor-zoom-in mb-6 break-inside-avoid overflow-hidden rounded-3xl bg-slate-100 dark:bg-slate-800 shadow-sm hover:shadow-2xl transition-all duration-500"
+      transition={{ duration: 0.5, delay: index * 0.03 }}
+      onMouseEnter={onMouseEnter}
+      onMouseLeave={onMouseLeave}
+      className="relative group cursor-zoom-in mb-6 break-inside-avoid overflow-hidden rounded-3xl bg-slate-100 dark:bg-slate-800 shadow-sm transition-all duration-500"
       onClick={() => onClick(post)}
     >
-      <motion.img
-        whileHover={{ scale: 1.08 }}
-        transition={{ duration: 0.6, ease: [0.33, 1, 0.68, 1] }}
+      <img
         src={post.image_url}
         alt={post.title}
-        className="w-full h-auto object-cover rounded-3xl transition-all"
+        className="w-full h-auto object-cover rounded-3xl transition-transform duration-700 group-hover:scale-110"
       />
 
       <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/20 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-300 flex flex-col justify-between p-5">
